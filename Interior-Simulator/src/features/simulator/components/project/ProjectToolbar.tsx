@@ -195,7 +195,7 @@ export function ProjectToolbar() {
   };
 
   return (
-    <div className="project-toolbar">
+    <div className="project-toolbar" role="toolbar" aria-label="프로젝트 도구 모음">
       <input
         className="project-name-input"
         aria-label="프로젝트 이름"
@@ -216,7 +216,7 @@ export function ProjectToolbar() {
           </option>
         ))}
       </select>
-      <button onClick={() => void handleCreateProject()}>새 프로젝트</button>
+      <button type="button" onClick={() => void handleCreateProject()}>새 프로젝트</button>
 
       {workspaceMode === "scenario" && (
         <div className="project-toolbar-group">
@@ -233,6 +233,7 @@ export function ProjectToolbar() {
             ))}
           </select>
           <button
+            type="button"
             onClick={() =>
               createScenario(
                 window.prompt("새 배치안 이름", `배치안 ${scenarios.length + 1}`) ?? ""
@@ -241,15 +242,24 @@ export function ProjectToolbar() {
           >
             새 배치
           </button>
-          <button onClick={() => duplicateScenario(activeScenarioId)}>복제</button>
-          <button disabled={scenarios.length <= 1} onClick={() => deleteScenario(activeScenarioId)}>
+          <button type="button" onClick={() => duplicateScenario(activeScenarioId)}>복제</button>
+          <button
+            type="button"
+            disabled={scenarios.length <= 1}
+            onClick={() => deleteScenario(activeScenarioId)}
+          >
             삭제
           </button>
         </div>
       )}
 
       <div className="project-toolbar-spacer" />
-      <span className="project-save-state" title={`프로젝트 ID: ${projectId}`}>
+      <span
+        className="project-save-state"
+        role="status"
+        aria-live="polite"
+        title={`프로젝트 ID: ${projectId}`}
+      >
         {status}
       </span>
       <MoreMenu

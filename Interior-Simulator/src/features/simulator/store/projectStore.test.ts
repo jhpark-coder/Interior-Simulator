@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { validateInteriorProject } from "../domain/project";
 import { createRectangularStructureFixture, validateStructure } from "../domain/structure";
 import { useSimulatorStore } from "./useSimulatorStore";
@@ -252,5 +252,76 @@ describe("projectSlice", () => {
     expect(state().navigationMode).toBe("orbit");
     expect(state().scenarios).toHaveLength(1);
     expect(state().structureRevisions).toHaveLength(1);
+  });
+
+  it("clears transient placement, detection, and object URLs on new project or import", () => {
+    const revokeSpy = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    try {
+      const snapshot = state().snapshotProject();
+      useSimulatorStore.setState({
+        floorPlanObjectUrls: { "asset-a": "blob:old-a", "asset-b": "blob:old-b" },
+        pendingFurniture: {
+          type: "bed",
+          name: "침대",
+          x: 1000,
+          y: 1000,
+          width: 2000,
+          depth: 1500,
+          height: 500,
+          rotation: 0,
+          zIndex: 1,
+          locked: false,
+          color: "#ccc",
+          category: "furniture",
+        },
+        placingFurnitureId: "furn-1",
+        detectionStatus: "review",
+        detectionError: "old error",
+        selectedDetectionCandidateId: "cand-1",
+      });
+
+      state().createNewProject("초기화 확인");
+      expect(revokeSpy).toHaveBeenCalledWith("blob:old-a");
+      expect(revokeSpy).toHaveBeenCalledWith("blob:old-b");
+      expect(state().floorPlanObjectUrls).toEqual({});
+      expect(state().pendingFurniture).toBeNull();
+      expect(state().placingFurnitureId).toBeNull();
+      expect(state().detectionStatus).toBe("idle");
+      expect(state().detectionError).toBeNull();
+      expect(state().selectedDetectionCandidateId).toBeNull();
+      expect(state().structureIssues).toEqual(validateStructure(state().structure));
+
+      revokeSpy.mockClear();
+      useSimulatorStore.setState({
+        floorPlanObjectUrls: { "asset-c": "blob:old-c" },
+        pendingFurniture: {
+          type: "desk",
+          name: "책상",
+          x: 1200,
+          y: 1200,
+          width: 1200,
+          depth: 600,
+          height: 740,
+          rotation: 0,
+          zIndex: 1,
+          locked: false,
+          color: "#aaa",
+          category: "furniture",
+        },
+        placingFurnitureId: "furn-2",
+        detectionStatus: "analyzing",
+        detectionError: "running err",
+      });
+
+      state().importProject(snapshot);
+      expect(revokeSpy).toHaveBeenCalledWith("blob:old-c");
+      expect(state().floorPlanObjectUrls).toEqual({});
+      expect(state().pendingFurniture).toBeNull();
+      expect(state().placingFurnitureId).toBeNull();
+      expect(state().detectionStatus).toBe("idle");
+      expect(state().detectionError).toBeNull();
+    } finally {
+      revokeSpy.mockRestore();
+    }
   });
 });

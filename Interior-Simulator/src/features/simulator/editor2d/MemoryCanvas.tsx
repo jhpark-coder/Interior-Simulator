@@ -133,6 +133,15 @@ export function MemoryCanvas() {
             selectPin(null);
           }
         }}
+        onTap={(event) => {
+          if (event.target !== event.target.getStage()) return;
+          if (tool === "memory-pin") {
+            const position = worldPointer();
+            if (position) addPin(position);
+          } else {
+            selectPin(null);
+          }
+        }}
       >
         <FloorPlanLayer
           source={activeSource}
@@ -164,6 +173,10 @@ export function MemoryCanvas() {
                 y={pin.position.y}
                 draggable
                 onClick={(event) => {
+                  event.cancelBubble = true;
+                  selectPin(pin.id);
+                }}
+                onTap={(event) => {
                   event.cancelBubble = true;
                   selectPin(pin.id);
                 }}

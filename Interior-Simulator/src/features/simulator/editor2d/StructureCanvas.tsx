@@ -382,6 +382,25 @@ export function StructureCanvas() {
     });
   };
 
+  const zoomBy = (factor: number) => {
+    setViewport((current) => {
+      const center = { x: size.width / 2, y: size.height / 2 };
+      const worldCenter = {
+        x: (center.x - current.x) / current.scale,
+        y: (center.y - current.y) / current.scale,
+      };
+      const nextScale = Math.max(
+        MIN_SCALE,
+        Math.min(MAX_SCALE, current.scale * factor)
+      );
+      return {
+        scale: nextScale,
+        x: center.x - worldCenter.x * nextScale,
+        y: center.y - worldCenter.y * nextScale,
+      };
+    });
+  };
+
   // 자르기 영역은 이미지 축에 맞는 사각형이다. 평면도를 돌려 놓았으면 화면에서도 돌아간
   // 사각형이 되므로, 이미지 좌표의 네 모서리를 화면 좌표로 바꿔 그린다.
   const cropPreview = (() => {
@@ -439,7 +458,25 @@ export function StructureCanvas() {
           {Math.round(viewport.scale * 1000)}% · 벽 {structure.walls.length}개 ·
           방 {structure.rooms.length}개
         </span>
-        <button onClick={fitStructure}>전체 보기</button>
+        <div className="canvas-zoom-controls">
+          <button
+            type="button"
+            aria-label="축소"
+            onClick={() => zoomBy(1 / 1.2)}
+          >
+            -
+          </button>
+          <button
+            type="button"
+            aria-label="확대"
+            onClick={() => zoomBy(1.2)}
+          >
+            +
+          </button>
+          <button type="button" onClick={fitStructure}>
+            전체 보기
+          </button>
+        </div>
       </div>
       <Stage
         ref={stageRef}

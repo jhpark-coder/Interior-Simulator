@@ -181,6 +181,9 @@ export function ScenarioCanvas() {
         onClick={(event) => {
           if (event.target === event.target.getStage()) clearSelection();
         }}
+        onTap={(event) => {
+          if (event.target === event.target.getStage()) clearSelection();
+        }}
       >
         <FloorPlanLayer
           source={activeSource}

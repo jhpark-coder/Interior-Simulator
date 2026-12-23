@@ -89,4 +89,71 @@ describe("project package", () => {
       "미디어"
     );
   });
+
+  it("preserves large multi-photo packages across repeated export/import cycles", async () => {
+    const base = packageProject();
+    const assetBytes = new Map<string, Uint8Array>();
+    assetBytes.set("asset-1", new Uint8Array([1, 2, 3, 4]));
+
+    for (let i = 0; i < 8; i += 1) {
+      const photoId = `photo-${i}`;
+      const thumbId = `thumb-${i}`;
+      const photoData = new Uint8Array(256 * 1024);
+      photoData[0] = i + 1;
+      photoData[photoData.length - 1] = 255 - i;
+      const thumbData = new Uint8Array(16 * 1024);
+      thumbData[0] = 100 + i;
+
+      assetBytes.set(photoId, photoData);
+      assetBytes.set(thumbId, thumbData);
+      base.assets.push(
+        {
+          id: photoId,
+          kind: "photo",
+          fileName: `photo-${i}.jpg`,
+          mimeType: "image/jpeg",
+          size: photoData.byteLength,
+          createdAt: base.meta.createdAt,
+        },
+        {
+          id: thumbId,
+          kind: "thumbnail",
+          fileName: `thumb-${i}.jpg`,
+          mimeType: "image/jpeg",
+          size: thumbData.byteLength,
+          createdAt: base.meta.createdAt,
+        }
+      );
+      base.memoryPins.push({
+        id: `pin-${i}`,
+        position: { x: 500 + i * 200, y: 1000 },
+        title: `사진 기록 ${i}`,
+        note: `반복 백업 테스트 ${i}`,
+        assetIds: [photoId],
+        temporalState: "current",
+        createdAt: base.meta.createdAt,
+        updatedAt: base.meta.createdAt,
+      });
+    }
+
+    let currentProject = base;
+    let currentAssets = assetBytes;
+    for (let cycle = 0; cycle < 3; cycle += 1) {
+      const packaged = await createProjectPackage(
+        currentProject,
+        async (assetId) => currentAssets.get(assetId) ?? null
+      );
+      const restored = await readProjectPackage(packaged);
+      expect(restored.project).toEqual(base);
+      expect(restored.assets.size).toBe(assetBytes.size);
+      for (const [id, expected] of assetBytes) {
+        const actual = restored.assets.get(id);
+        expect(actual?.byteLength).toBe(expected.byteLength);
+        expect(actual?.[0]).toBe(expected[0]);
+        expect(actual?.[actual.byteLength - 1]).toBe(expected[expected.byteLength - 1]);
+      }
+      currentProject = restored.project;
+      currentAssets = restored.assets;
+    }
+  });
 });

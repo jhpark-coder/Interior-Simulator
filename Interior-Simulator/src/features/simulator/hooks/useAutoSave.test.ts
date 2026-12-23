@@ -163,6 +163,37 @@ describe("useAutoSave page lifecycle saves", () => {
     expect(useSimulatorStore.getState().structure.walls[0].thickness).toBe(20);
   });
 
+  it("recovers and saves on the next interval after a QuotaExceededError", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const quotaError = Object.assign(new Error("Quota exceeded"), {
+        name: "QuotaExceededError",
+      });
+      db.saveProject
+        .mockRejectedValueOnce(quotaError)
+        .mockResolvedValueOnce(undefined);
+
+      renderHook(() => useAutoSave());
+      await act(async () => undefined);
+
+      await act(async () => {
+        vi.advanceTimersByTime(5000);
+        await Promise.resolve();
+      });
+      expect(error).toHaveBeenCalledWith("Failed to auto-save:", quotaError);
+
+      await act(async () => {
+        vi.advanceTimersByTime(5000);
+        await Promise.resolve();
+      });
+      expect(db.saveProject).toHaveBeenCalledTimes(2);
+    } finally {
+      error.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
   it("removes its listeners on unmount", async () => {
     const { unmount } = renderHook(() => useAutoSave());
     await act(async () => undefined);

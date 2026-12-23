@@ -47,3 +47,21 @@
   background: var(--accent);
   color: #ffffff;
 }
+
+@media (max-width: 768px) {
+  .workspace-stepper {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    border-radius: 16px;
+  }
+
+  .workspace-step {
+    padding: 6px 10px 6px 6px;
+    font-size: 0.85rem;
+  }
+
+  .workspace-stepper-arrow {
+    display: none;
+  }
+}

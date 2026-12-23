@@ -343,6 +343,10 @@ export function StructureLayer({
             event.cancelBubble = true;
             onSelect({ kind: "structure-room", id: room.id });
           }}
+          onTap={(event) => {
+            event.cancelBubble = true;
+            onSelect({ kind: "structure-room", id: room.id });
+          }}
         />
       ))}
 

@@ -8,6 +8,7 @@
   right: 0;
   z-index: 50;
   width: 280px;
+  max-width: calc(100vw - 24px);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -61,4 +62,16 @@
 
 .more-menu-row button {
   flex: 1;
+}
+
+@media (max-width: 768px) {
+  .more-menu-popover {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    margin-top: 8px;
+  }
 }

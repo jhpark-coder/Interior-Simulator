@@ -51,6 +51,7 @@ export function MoreMenu({ onExportPackage, onImportPackage, onStatus }: MoreMen
   return (
     <div className="more-menu" ref={rootRef}>
       <button
+        type="button"
         ref={triggerRef}
         className="more-menu-trigger"
         aria-controls={`${idPrefix}-panel`}
@@ -95,8 +96,8 @@ export function MoreMenu({ onExportPackage, onImportPackage, onStatus }: MoreMen
             aria-labelledby={`${idPrefix}-section-1`}
           >
             <h3 id={`${idPrefix}-section-1`}>백업</h3>
-            <button onClick={() => run(onExportPackage)}>백업 파일로 내보내기</button>
-            <button onClick={() => run(() => packageInputRef.current?.click())}>
+            <button type="button" onClick={() => run(onExportPackage)}>백업 파일로 내보내기</button>
+            <button type="button" onClick={() => run(() => packageInputRef.current?.click())}>
               백업 파일 열기
             </button>
           </section>
@@ -120,6 +121,7 @@ export function MoreMenu({ onExportPackage, onImportPackage, onStatus }: MoreMen
             </select>
             <div className="more-menu-row">
               <button
+                type="button"
                 onClick={() =>
                   run(() =>
                     createRevision(
@@ -131,6 +133,7 @@ export function MoreMenu({ onExportPackage, onImportPackage, onStatus }: MoreMen
                 현재 구조 저장
               </button>
               <button
+                type="button"
                 onClick={() =>
                   run(() => {
                     const current = revisions.find((revision) => revision.id === activeRevisionId);
@@ -151,8 +154,8 @@ export function MoreMenu({ onExportPackage, onImportPackage, onStatus }: MoreMen
             aria-labelledby={`${idPrefix}-section-3`}
           >
             <h3 id={`${idPrefix}-section-3`}>호환 JSON</h3>
-            <button onClick={() => run(exportLegacyLayoutFile)}>호환 JSON 내보내기</button>
-            <button onClick={() => run(() => legacyInputRef.current?.click())}>
+            <button type="button" onClick={() => run(exportLegacyLayoutFile)}>호환 JSON 내보내기</button>
+            <button type="button" onClick={() => run(() => legacyInputRef.current?.click())}>
               구형 JSON 가져오기
             </button>
           </section>
@@ -163,7 +166,7 @@ export function MoreMenu({ onExportPackage, onImportPackage, onStatus }: MoreMen
             aria-labelledby={`${idPrefix}-section-4`}
           >
             <h3 id={`${idPrefix}-section-4`}>보조 기능</h3>
-            <button onClick={() => run(() => setWorkspaceMode("memory"))}>공간 기록 열기</button>
+            <button type="button" onClick={() => run(() => setWorkspaceMode("memory"))}>공간 기록 열기</button>
           </section>
         </div>
       )}

@@ -151,7 +151,7 @@ Project v2 전환 때 문 데이터(종류·경첩·열림 방향·각도)는 �
 | 4. 저장·시나리오 | 완료                    | IndexedDB, 자동 저장, 전환 전 선저장, 리비전·배치안, 패키지 왕복, 활성 배치 삭제 시 구조 복원                                                     |
 | 5. 공간 기록     | 완료                    | 기록 핀, 사진·썸네일, 촬영일·방향·시간 상태, 검색, 시점, 1인칭 충돌, 미사용 자산 정리                                                             |
 | 6. 반자동 인식   | 코드 완료·수용시험 대기 | 이진화·노이즈 제거·기울기 추정·벽 병합·개구부 후보·선택 OCR, 승인/거절, 합성 변형 테스트                                                          |
-| 7. 제품화        | 진행 중                 | 실패 후 수동 편집, 성능 예산, 동적 청크, 로컬 저장 고지, 핵심 흐름 E2E 15개는 구현. 실제 자료 평가, 시각 회귀, 접근성, 모바일, 배포 결정은 미완료 |
+| 7. 제품화        | 진행 중                 | 실패 후 수동 편집, 성능 예산, 동적 청크, 로컬 저장 고지, 데이터 안전성 보강, 키보드 접근성·모바일/터치·시각 렌더링 포함 E2E 18개 구현. 실제 부동산 평면도 수용시험과 배포 정책 결정은 미완료 |
 
 반자동 인식의 지원 주장은 테스트 fixture와 유사한 선명한 직교 평면도로 제한한다.
 세부 기준은 [`DETECTION_EVALUATION.md`](./DETECTION_EVALUATION.md)를 따른다.
@@ -166,13 +166,20 @@ Project v2 전환 때 문 데이터(종류·경첩·열림 방향·각도)는 �
 - 현재 화면에서 동작하지 않던 구형 치수선 위치 버튼 제거
 - README와 TODO를 현재 Project v2 구조 및 남은 수용시험 기준으로 재작성
 
+## 2026-12-23 Phase 7 제품 품질 보강
+
+- 데이터 안전성·복구 테스트 보강: 프로젝트 전환 시 잔여 배치/인식 상태·Object URL 해제 회귀 테스트(`projectStore.test.ts`), `QuotaExceededError` 이후 자동 저장 재시도 복구 테스트(`useAutoSave.test.ts`), 대용량 다중 사진 `.interior-project` 3회 왕복 테스트(`projectPackage.test.ts`) 추가.
+- 키보드 접근성 개선: 전역 `:focus-visible` 포커스 링, 작업 영역 건너뛰기 링크(`.skip-link`), 보기 모드 `role="group"`·`aria-pressed`, 툴바 `role="toolbar"`·상태 알림 `aria-live="polite"`, 버튼 `type="button"` 정비.
+- 모바일·터치 사용성 개선: 1100px/768px 반응형에서 `minmax(0, 1fr)`로 캔버스 가로 넘침(542px) 해소, 3D·Split 세로 스택, 모바일 `더보기` 팝오버 좌우 여백 고정, 2D 캔버스(`ScenarioCanvas`, `MemoryCanvas`, `DetectionCandidateLayer`, `StructureLayer`) `onTap` 및 `touch-action: none` 적용, `StructureCanvas` 확대/축소 버튼 추가.
+- `e2e/phase7-quality.spec.ts` 추가: 키보드 조작, 모바일(390×844) 레이아웃, 표준 샘플(L자형·84㎡) 2D/3D 렌더링 및 `VISUAL_SNAPSHOT=1` 스냅샷 비교 검증.
+
 ## 자동 검증 결과
 
-2026-10-23 현재:
+2026-12-23 현재:
 
 - `npm run lint`: 통과, 경고·오류 없음
-- `npm run test:run`: 42개 파일, 301개 테스트 통과
-- `npm run test:e2e`: 15개 테스트 통과 (`--repeat-each=3` 병렬 45회 모두 통과)
+- `npm run test:run`: 44개 파일, 315개 테스트 통과
+- `npm run test:e2e`: 18개 테스트 통과
 - `npm run build`: TypeScript 및 Vite 프로덕션 빌드 통과
 - `npm audit`: 알려진 취약점 0건
 

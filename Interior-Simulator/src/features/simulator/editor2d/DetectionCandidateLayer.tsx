@@ -46,6 +46,10 @@ export function DetectionCandidateLayer({
                 event.cancelBubble = true;
                 onSelect(candidate.id);
               }}
+              onTap={(event) => {
+                event.cancelBubble = true;
+                onSelect(candidate.id);
+              }}
             />
           );
         }
@@ -56,6 +60,10 @@ export function DetectionCandidateLayer({
               x={candidate.position.x}
               y={candidate.position.y}
               onClick={(event) => {
+                event.cancelBubble = true;
+                onSelect(candidate.id);
+              }}
+              onTap={(event) => {
                 event.cancelBubble = true;
                 onSelect(candidate.id);
               }}
@@ -87,6 +95,10 @@ export function DetectionCandidateLayer({
             x={candidate.position.x}
             y={candidate.position.y}
             onClick={(event) => {
+              event.cancelBubble = true;
+              onSelect(candidate.id);
+            }}
+            onTap={(event) => {
               event.cancelBubble = true;
               onSelect(candidate.id);
             }}

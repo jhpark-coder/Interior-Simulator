@@ -20,6 +20,7 @@ export function WorkspaceStepper() {
             </span>
           )}
           <button
+            type="button"
             className={active === step.id ? "workspace-step active" : "workspace-step"}
             aria-current={active === step.id ? "step" : undefined}
             onClick={() => {

@@ -99,14 +99,19 @@ export function SimulatorPage() {
 
   return (
     <div className="sim-root">
+      <a className="skip-link" href="#sim-main-canvas">
+        작업 영역으로 건너뛰기
+      </a>
       <header className="sim-header">
         <div className="sim-brand">
           <p className="sim-kicker">Interior Simulator</p>
           <h1 className="sim-title">{workspaceTitle}</h1>
         </div>
         <WorkspaceStepper />
-        <div className="sim-header-actions">
+        <div className="sim-header-actions" role="group" aria-label="보기 모드">
           <button
+            type="button"
+            aria-pressed={viewMode === "2d"}
             className={
               viewMode === "2d" ? "sim-pill" : "sim-pill sim-pill-secondary"
             }
@@ -115,6 +120,8 @@ export function SimulatorPage() {
             2D
           </button>
           <button
+            type="button"
+            aria-pressed={viewMode === "split"}
             className={
               viewMode === "split" ? "sim-pill" : "sim-pill sim-pill-secondary"
             }
@@ -123,6 +130,8 @@ export function SimulatorPage() {
             Split
           </button>
           <button
+            type="button"
+            aria-pressed={viewMode === "3d"}
             className={
               viewMode === "3d" ? "sim-pill" : "sim-pill sim-pill-secondary"
             }
@@ -135,7 +144,7 @@ export function SimulatorPage() {
       <ProjectToolbar />
       <StaleTabBanner />
       <div className="sim-body" data-view={viewMode}>
-        <aside className="sim-panel sim-left">
+        <aside className="sim-panel sim-left" aria-label="도구 패널">
           {workspaceMode === "scenario" ? (
             <PalettePanel />
           ) : workspaceMode === "memory" ? (
@@ -144,7 +153,7 @@ export function SimulatorPage() {
             <StructureToolPanel />
           )}
         </aside>
-        <main className="sim-canvas">
+        <main id="sim-main-canvas" className="sim-canvas" tabIndex={-1}>
           {viewMode === "2d" && canvas2d}
           {viewMode === "3d" && (
             <ErrorBoundary>
@@ -165,7 +174,7 @@ export function SimulatorPage() {
           )}
         </main>
         {viewMode !== "3d" && (
-          <aside className="sim-panel sim-right">
+          <aside className="sim-panel sim-right" aria-label="속성 패널">
             {workspaceMode === "scenario" ? (
               <>
                 <PlacementReviewPanel />
