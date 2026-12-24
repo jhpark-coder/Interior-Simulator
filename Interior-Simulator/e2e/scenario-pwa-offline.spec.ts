@@ -39,22 +39,23 @@ test.describe("시나리오 8: PWA 앱 매니페스트·아이콘 및 오프라�
   }) => {
     await openApp(page);
 
-    // Service Worker가 활성화되고 앱 자산을 캐시할 수 있도록 한 번 준비를 마친다.
+    // Service Worker가 활성화되고 앱 자산을 모두 캐시할 수 있도록 networkidle까지 기다린다.
     await page.evaluate(async () => {
       if ("serviceWorker" in navigator) {
         await navigator.serviceWorker.ready;
       }
     });
-    await page.reload();
+    await page.reload({ waitUntil: "networkidle" });
     await expect(page.getByRole("navigation", { name: "작업 단계" })).toBeVisible();
 
-    // 정적 JS/CSS 자산이 Cache Storage에 실제로 기록될 때까지 기다린 뒤 오프라인으로 전환한다.
+    // HTML과 핵심 JS/CSS 청크가 Cache Storage에 모두 기록될 때까지 기다린 뒤 오프라인으로 전환한다.
     await expect
       .poll(async () =>
         page.evaluate(async () => {
           const cache = await caches.open("interior-simulator-v1");
           const keys = await cache.keys();
-          return keys.some((req) => req.url.includes("/assets/"));
+          const jsCount = keys.filter((req) => /\.js(\?|$)/.test(req.url)).length;
+          return jsCount >= 3;
         })
       )
       .toBe(true);
