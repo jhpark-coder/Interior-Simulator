@@ -25,6 +25,7 @@ import {
   wallLength,
   wallNormal,
 } from "../domain/structure";
+import { shouldShowWallDimension } from "./dimensionVisibility";
 
 type StructureLayerProps = {
   structure: FloorStructure;
@@ -102,8 +103,6 @@ function RoomLabel({ room, scale }: { room: RoomRegion; scale: number }) {
   );
 }
 
-const MIN_WALL_LABEL_SCREEN_PX = 76;
-
 function WallNode({
   wall,
   selected,
@@ -146,7 +145,12 @@ function WallNode({
   );
 
   const lengthMm = wallLength(wall);
-  const showDimension = selected || lengthMm * scale >= MIN_WALL_LABEL_SCREEN_PX;
+  const showDimension = shouldShowWallDimension({
+    lengthMm,
+    scale,
+    kind: wall.kind,
+    selected,
+  });
   const labelWidth = 66 / scale;
   const labelHeight = 18 / scale;
 

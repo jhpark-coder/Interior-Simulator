@@ -289,14 +289,14 @@ export function StructureScene3D({
     if (cameraPreset === "front") {
       return [
         bounds.centerX,
-        Math.max(structure.ceilingHeight * 1.25, maxDimension * 0.55),
-        bounds.centerY + maxDimension * 1.65,
+        Math.max(structure.ceilingHeight * 1.35, maxDimension * 0.62),
+        bounds.centerY + maxDimension * 1.85,
       ];
     }
     return [
-      bounds.centerX + maxDimension * 1.25,
-      Math.max(structure.ceilingHeight * 1.85, maxDimension * 0.98),
-      bounds.centerY + maxDimension * 1.35,
+      bounds.centerX + maxDimension * 1.48,
+      Math.max(structure.ceilingHeight * 2.0, maxDimension * 1.12),
+      bounds.centerY + maxDimension * 1.56,
     ];
   }, [
     activeViewpoint,
