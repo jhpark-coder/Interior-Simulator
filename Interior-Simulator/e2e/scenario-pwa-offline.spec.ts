@@ -48,6 +48,17 @@ test.describe("시나리오 8: PWA 앱 매니페스트·아이콘 및 오프라�
     await page.reload();
     await expect(page.getByRole("navigation", { name: "작업 단계" })).toBeVisible();
 
+    // 정적 JS/CSS 자산이 Cache Storage에 실제로 기록될 때까지 기다린 뒤 오프라인으로 전환한다.
+    await expect
+      .poll(async () =>
+        page.evaluate(async () => {
+          const cache = await caches.open("interior-simulator-v1");
+          const keys = await cache.keys();
+          return keys.some((req) => req.url.includes("/assets/"));
+        })
+      )
+      .toBe(true);
+
     // 오프라인 전환 후 새로고침해도 캐시된 앱이 정상 실행된다.
     await context.setOffline(true);
     try {
