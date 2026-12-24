@@ -34,18 +34,20 @@ self.addEventListener("fetch", (event) => {
 
   // HTML 내비게이션은 네트워크 우선(새 배포 즉시 반영), 오프라인이면 캐시된 앱 셸로 복구한다.
   if (request.mode === "navigate") {
+    const indexUrl = new URL("index.html", self.registration.scope).href;
     event.respondWith(
       fetch(request)
-        .then((response) => {
+        .then(async (response) => {
           if (response.ok) {
             const copy = response.clone();
-            void caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(indexUrl, copy);
           }
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match("./index.html");
-          return cached || caches.match("./") || Response.error();
+          const cached = await caches.match(indexUrl);
+          return cached || caches.match(self.registration.scope) || Response.error();
         })
     );
     return;
