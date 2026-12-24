@@ -1,0 +1,19 @@
+{
+  "name": "Interior Simulator — 평면도 기반 3D 공간 스튜디오",
+  "short_name": "Interior Studio",
+  "description": "평면도에서 집 구조를 만들고, 가구 배치·채광·3D 공간과 사진 기록을 로컬에서 관리하는 웹 앱",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f1ec",
+  "theme_color": "#c2592c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
