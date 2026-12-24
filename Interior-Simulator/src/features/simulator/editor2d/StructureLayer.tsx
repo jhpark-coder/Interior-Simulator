@@ -1,9 +1,10 @@
-import { Arrow, Circle, Group, Layer, Line, Text } from "react-konva";
+import { Arrow, Circle, Group, Layer, Line, Rect, Text } from "react-konva";
 import type Konva from "konva";
 import type { SelectedStructureEntity } from "../store/slices/structureSlice";
 import type {
   FloorStructure,
   Opening,
+  RoomRegion,
   StructureIssue,
   Vec2,
   Wall,
@@ -16,6 +17,8 @@ import {
   doorSwingGeometry,
   inwardNormal,
   pointAlongWall,
+  polygonArea,
+  polygonCentroid,
   projectPointToWall,
   resolvedDoorDetails,
   slidingDoorDirection,
@@ -47,6 +50,60 @@ function roomPoints(polygon: Vec2[]): number[] {
   return polygon.flatMap((point) => [point.x, point.y]);
 }
 
+function roomBoundingSize(polygon: Vec2[]): { width: number; height: number } {
+  if (polygon.length === 0) return { width: 0, height: 0 };
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const point of polygon) {
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+    if (point.y < minY) minY = point.y;
+    if (point.y > maxY) maxY = point.y;
+  }
+  return { width: maxX - minX, height: maxY - minY };
+}
+
+function RoomLabel({ room, scale }: { room: RoomRegion; scale: number }) {
+  const { width, height } = roomBoundingSize(room.polygon);
+  if (width * scale < 56 || height * scale < 30) return null;
+  const center = polygonCentroid(room.polygon);
+  const areaSqm = polygonArea(room.polygon) / 1_000_000;
+  const labelWidth = Math.min(width * 0.86, 132 / scale);
+  const titleSize = 11 / scale;
+  const areaSize = 10 / scale;
+  return (
+    <Group x={center.x} y={center.y} listening={false}>
+      <Text
+        x={-labelWidth / 2}
+        y={-12 / scale}
+        width={labelWidth}
+        align="center"
+        text={room.name}
+        fontSize={titleSize}
+        fontStyle="bold"
+        fill="#44403c"
+        ellipsis
+        wrap="none"
+      />
+      {areaSqm > 0.1 && (
+        <Text
+          x={-labelWidth / 2}
+          y={2 / scale}
+          width={labelWidth}
+          align="center"
+          text={`${areaSqm.toFixed(1)}㎡`}
+          fontSize={areaSize}
+          fill="#78716c"
+        />
+      )}
+    </Group>
+  );
+}
+
+const MIN_WALL_LABEL_SCREEN_PX = 76;
+
 function WallNode({
   wall,
   selected,
@@ -76,7 +133,7 @@ function WallNode({
       y={point.y}
       radius={8 / scale}
       fill="#ffffff"
-      stroke="#2563eb"
+      stroke="#c2592c"
       strokeWidth={2 / scale}
       draggable
       onDragEnd={(event: Konva.KonvaEventObject<DragEvent>) =>
@@ -88,14 +145,19 @@ function WallNode({
     />
   );
 
+  const lengthMm = wallLength(wall);
+  const showDimension = selected || lengthMm * scale >= MIN_WALL_LABEL_SCREEN_PX;
+  const labelWidth = 66 / scale;
+  const labelHeight = 18 / scale;
+
   return (
     <Group>
       <Line
         points={[wall.start.x, wall.start.y, wall.end.x, wall.end.y]}
         stroke={
           selected
-            ? "#2563eb"
-            : color ?? (wall.kind === "exterior" ? "#293241" : "#52606d")
+            ? "#c2592c"
+            : color ?? (wall.kind === "exterior" ? "#292524" : "#57534e")
         }
         strokeWidth={wall.thickness}
         lineCap="square"
@@ -110,16 +172,34 @@ function WallNode({
           onSelect();
         }}
       />
-      <Text
-        x={labelPosition.x - 45 / scale}
-        y={labelPosition.y - 7 / scale}
-        width={90 / scale}
-        align="center"
-        text={`${Math.round(wallLength(wall))} mm`}
-        fontSize={12 / scale}
-        fill="#334155"
-        listening={false}
-      />
+      {showDimension && (
+        <Group
+          x={labelPosition.x}
+          y={labelPosition.y}
+          listening={false}
+        >
+          <Rect
+            x={-labelWidth / 2}
+            y={-labelHeight / 2}
+            width={labelWidth}
+            height={labelHeight}
+            cornerRadius={5 / scale}
+            fill={selected ? "#c2592c" : "rgba(255, 255, 255, 0.92)"}
+            stroke={selected ? "#c2592c" : "#e7e1d8"}
+            strokeWidth={1 / scale}
+          />
+          <Text
+            x={-labelWidth / 2}
+            y={-5.5 / scale}
+            width={labelWidth}
+            align="center"
+            text={`${Math.round(lengthMm)} mm`}
+            fontSize={10.5 / scale}
+            fontStyle={selected ? "bold" : "normal"}
+            fill={selected ? "#ffffff" : "#44403c"}
+          />
+        </Group>
+      )}
       {selected && endpoint("start", wall.start)}
       {selected && endpoint("end", wall.end)}
     </Group>
@@ -323,31 +403,33 @@ export function StructureLayer({
   return (
     <Layer listening={interactive}>
       {structure.rooms.map((room) => (
-        <Line
-          key={room.id}
-          points={roomPoints(room.polygon)}
-          closed
-          fill={materialColor(
-            room.id,
-            "floor",
-            room.floorColor ?? "#f5efe4"
-          )}
-          opacity={0.55}
-          stroke={
-            selected?.kind === "structure-room" && selected.id === room.id
-              ? "#16a34a"
-              : "#d6c8b5"
-          }
-          strokeWidth={selected?.id === room.id ? 3 / scale : 1 / scale}
-          onClick={(event) => {
-            event.cancelBubble = true;
-            onSelect({ kind: "structure-room", id: room.id });
-          }}
-          onTap={(event) => {
-            event.cancelBubble = true;
-            onSelect({ kind: "structure-room", id: room.id });
-          }}
-        />
+        <Group key={room.id}>
+          <Line
+            points={roomPoints(room.polygon)}
+            closed
+            fill={materialColor(
+              room.id,
+              "floor",
+              room.floorColor ?? "#f5efe4"
+            )}
+            opacity={0.58}
+            stroke={
+              selected?.kind === "structure-room" && selected.id === room.id
+                ? "#c2592c"
+                : "#d6cdc0"
+            }
+            strokeWidth={selected?.id === room.id ? 3 / scale : 1 / scale}
+            onClick={(event) => {
+              event.cancelBubble = true;
+              onSelect({ kind: "structure-room", id: room.id });
+            }}
+            onTap={(event) => {
+              event.cancelBubble = true;
+              onSelect({ kind: "structure-room", id: room.id });
+            }}
+          />
+          <RoomLabel room={room} scale={scale} />
+        </Group>
       ))}
 
       {structure.walls.map((wall) => (

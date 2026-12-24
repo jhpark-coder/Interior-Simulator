@@ -4,11 +4,11 @@
   height: 100%;
   min-height: 560px;
   overflow: hidden;
-  border-radius: 18px;
-  background-color: #f8fafc;
+  border-radius: 0;
+  background-color: #fbfaf8;
   background-image:
-    linear-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    linear-gradient(rgba(120, 113, 108, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 113, 108, 0.09) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
@@ -28,50 +28,63 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
-  padding: 9px 12px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  padding: 7px 12px;
+  border: 1px solid var(--panel-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.88);
-  color: #475569;
-  font-size: 0.78rem;
-  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink-secondary);
+  font-size: 0.76rem;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(10px);
+}
+
+.structure-canvas-status strong {
+  color: var(--ink);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.structure-canvas-status span {
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.structure-canvas-status button {
+  border: 1px solid var(--panel-border);
+  border-radius: 7px;
+  padding: 3px 8px;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.structure-canvas-status button:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
 }
 
 .canvas-zoom-controls {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-}
-
-@media (max-width: 768px) {
-  .structure-canvas {
-    min-height: 420px;
-  }
-}
-
-.structure-canvas-status strong {
-  color: #1e293b;
-  pointer-events: none;
-}
-
-.structure-canvas-status span {
-  pointer-events: none;
-}
-
-.structure-canvas-status button {
-  border: 0;
-  background: transparent;
-  color: #2563eb;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
+  gap: 5px;
 }
 
 .structure-canvas-status .snap-toggle,
 .structure-canvas-status .canvas-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   white-space: nowrap;
+  color: var(--ink-secondary);
+  font-weight: 600;
   cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .structure-canvas {
+    min-height: 420px;
+  }
 }

@@ -1,17 +1,31 @@
 ﻿:root {
   color-scheme: light;
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
-  line-height: 1.5;
+  font-family:
+    "Pretendard Variable", "Pretendard", "Noto Sans KR", "Space Grotesk",
+    "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.45;
   font-weight: 400;
-  --ink: #1b1a17;
-  --muted: #6b6862;
+  -webkit-font-smoothing: antialiased;
+
+  /* Architectural Studio Palette — Warm Stone, Crisp White & Terracotta */
+  --ink: #1c1917;
+  --ink-secondary: #44403c;
+  --muted: #78716c;
+  --surface: #ffffff;
+  --surface-subtle: #faf8f5;
+  --surface-muted: #f3efe9;
   --panel: #ffffff;
-  --panel-border: #e7e1d7;
-  --accent: #c05d2e;
-  --accent-2: #1f6f8b;
-  --bg: #f6f1e9;
-  --bg-2: #efe7db;
-  --shadow: 0 14px 40px rgba(27, 26, 23, 0.12);
+  --panel-border: #e7e1d8;
+  --panel-border-strong: #d6cdc0;
+  --accent: #c2592c;
+  --accent-hover: #a84921;
+  --accent-soft: #fdf3ee;
+  --accent-border: #f0c4b0;
+  --accent-2: #1f6f78;
+  --bg: #f4f1ec;
+  --bg-2: #ece7df;
+  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+  --shadow: 0 8px 24px rgba(28, 25, 23, 0.08);
 }
 
 * {
@@ -22,7 +36,7 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
-  background: radial-gradient(circle at top right, #ffffff 0%, var(--bg) 45%, var(--bg-2) 100%);
+  background: var(--bg);
 }
 
 a {
@@ -30,7 +44,10 @@ a {
   text-decoration: none;
 }
 
-button {
+button,
+input,
+select,
+textarea {
   font: inherit;
 }
 

@@ -2,27 +2,37 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 18px;
+  min-height: 42px;
+  padding: 6px 18px;
   border-bottom: 1px solid var(--panel-border);
-  background: #f8fafc;
-  color: #475569;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
   font-size: 0.78rem;
 }
 
 .project-toolbar button,
 .project-toolbar select,
 .project-name-input {
-  border: 1px solid #d6dde6;
+  border: 1px solid var(--panel-border);
   border-radius: 8px;
-  padding: 6px 8px;
-  background: #ffffff;
-  color: #334155;
+  padding: 5px 9px;
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.project-toolbar button:hover:not(:disabled),
+.project-toolbar select:hover,
+.project-name-input:hover {
+  border-color: var(--panel-border-strong);
+  background: var(--surface-subtle);
 }
 
 .project-toolbar button {
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--ink-secondary);
 }
 
 .project-toolbar button:disabled {
@@ -31,20 +41,21 @@
 }
 
 .project-name-input {
-  width: 150px;
-  font-weight: 800;
+  width: 156px;
+  font-weight: 700;
 }
 
 .project-toolbar-group {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding-left: 8px;
-  border-left: 1px solid #d6dde6;
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--panel-border);
 }
 
 .project-toolbar-group span {
-  font-weight: 800;
+  font-weight: 700;
+  color: var(--muted);
 }
 
 .project-toolbar-spacer {
@@ -52,13 +63,15 @@
 }
 
 .project-save-state {
-  color: #64748b;
+  color: var(--muted);
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 
 @media (max-width: 1200px) {
   .project-toolbar {
     flex-wrap: wrap;
+    padding: 6px 12px;
   }
 
   .project-toolbar-spacer {

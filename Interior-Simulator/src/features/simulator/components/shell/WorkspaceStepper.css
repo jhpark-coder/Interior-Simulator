@@ -1,46 +1,55 @@
 .workspace-stepper {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px;
+  gap: 4px;
+  padding: 3px;
   border: 1px solid var(--panel-border);
-  border-radius: 999px;
-  background: #f8fafc;
+  border-radius: 11px;
+  background: var(--surface-muted);
 }
 
 .workspace-stepper-arrow {
-  color: #cbd5e1;
-  font-size: 0.85rem;
+  color: var(--panel-border-strong);
+  font-size: 0.78rem;
+  padding: 0 2px;
 }
 
 .workspace-step {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   border: 0;
-  border-radius: 999px;
-  padding: 7px 14px 7px 7px;
+  border-radius: 8px;
+  padding: 5px 12px 5px 6px;
   background: transparent;
-  color: #64748b;
+  color: var(--muted);
   cursor: pointer;
-  font-weight: 700;
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.workspace-step:hover {
+  color: var(--ink);
 }
 
 .workspace-step-number {
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #e2e8f0;
-  color: #475569;
-  font-size: 0.75rem;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--panel-border);
+  color: var(--ink-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .workspace-step.active {
-  background: #ffffff;
-  color: var(--accent);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
 }
 
 .workspace-step.active .workspace-step-number {
@@ -53,12 +62,12 @@
     width: 100%;
     flex-wrap: wrap;
     justify-content: space-between;
-    border-radius: 16px;
+    border-radius: 10px;
   }
 
   .workspace-step {
     padding: 6px 10px 6px 6px;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
   }
 
   .workspace-stepper-arrow {

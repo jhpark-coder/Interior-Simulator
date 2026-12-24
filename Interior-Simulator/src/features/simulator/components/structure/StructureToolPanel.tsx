@@ -17,16 +17,17 @@ import {
   rawResultToCandidates,
   recognizeFloorPlanLabels,
 } from "../../floorplan/detectionClient";
+import { StructureToolIcon } from "./StructureToolIcons";
 import "./StructureWorkspace.css";
 
-const TOOLS: Array<{ id: StructureTool; icon: string; label: string }> = [
-  { id: "select", icon: "↖", label: "선택" },
-  { id: "pan", icon: "✋", label: "이동" },
-  { id: "wall", icon: "╱", label: "벽" },
-  { id: "door", icon: "🚪", label: "문" },
-  { id: "window", icon: "▣", label: "창문" },
-  { id: "passage", icon: "⇄", label: "통로" },
-  { id: "calibrate", icon: "📏", label: "축척" },
+const TOOLS: Array<{ id: StructureTool; label: string }> = [
+  { id: "select", label: "선택" },
+  { id: "pan", label: "이동" },
+  { id: "wall", label: "벽" },
+  { id: "door", label: "문" },
+  { id: "window", label: "창문" },
+  { id: "passage", label: "통로" },
+  { id: "calibrate", label: "축척" },
 ];
 
 function loadImage(objectUrl: string): Promise<HTMLImageElement> {
@@ -525,18 +526,22 @@ export function StructureToolPanel() {
         <div className="structure-tool-grid" aria-label="구조 편집 도구">
           {TOOLS.map((item) => (
             <button
+              type="button"
               key={item.id}
               className={tool === item.id ? "structure-tool active" : "structure-tool"}
               onClick={() => setTool(item.id)}
               title={item.label}
             >
-              <span>{item.icon}</span>
+              <span className="structure-tool-icon">
+                <StructureToolIcon tool={item.id} />
+              </span>
               {item.label}
             </button>
           ))}
         </div>
         <div className="structure-inline-actions">
           <button
+            type="button"
             onClick={() => {
               // 그린 벽이 있으면 한 번 묻는다. 지운 뒤에도 실행 취소로 되돌릴 수 있다.
               // 이미 비어 있으면 지우지 않아 실행 취소 기록이 헛돌지 않는다.

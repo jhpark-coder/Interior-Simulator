@@ -74,6 +74,8 @@ export function SimulatorPage() {
   const viewMode = useSimulatorStore((state) => state.viewMode);
   const setViewMode = useSimulatorStore((state) => state.setViewMode);
   const workspaceMode = useSimulatorStore((state) => state.workspaceMode);
+  const [leftPanelOpen, setLeftPanelOpen] = useState(true);
+  const [rightPanelOpen, setRightPanelOpen] = useState(true);
 
   // Enable keyboard shortcuts
   useKeyboardShortcuts();
@@ -104,55 +106,103 @@ export function SimulatorPage() {
       </a>
       <header className="sim-header">
         <div className="sim-brand">
-          <p className="sim-kicker">Interior Simulator</p>
-          <h1 className="sim-title">{workspaceTitle}</h1>
+          <span className="sim-brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+              <rect x="2.25" y="2.25" width="13.5" height="13.5" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M2.25 9.5H10V15.75" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M10 9.5H15.75" stroke="currentColor" strokeWidth="1.8" strokeDasharray="2 2" />
+            </svg>
+          </span>
+          <div className="sim-brand-text">
+            <p className="sim-kicker">Interior Studio</p>
+            <h1 className="sim-title">{workspaceTitle}</h1>
+          </div>
         </div>
         <WorkspaceStepper />
-        <div className="sim-header-actions" role="group" aria-label="보기 모드">
-          <button
-            type="button"
-            aria-pressed={viewMode === "2d"}
-            className={
-              viewMode === "2d" ? "sim-pill" : "sim-pill sim-pill-secondary"
-            }
-            onClick={() => setViewMode("2d")}
-          >
-            2D
-          </button>
-          <button
-            type="button"
-            aria-pressed={viewMode === "split"}
-            className={
-              viewMode === "split" ? "sim-pill" : "sim-pill sim-pill-secondary"
-            }
-            onClick={() => setViewMode("split")}
-          >
-            Split
-          </button>
-          <button
-            type="button"
-            aria-pressed={viewMode === "3d"}
-            className={
-              viewMode === "3d" ? "sim-pill" : "sim-pill sim-pill-secondary"
-            }
-            onClick={() => setViewMode("3d")}
-          >
-            3D
-          </button>
+        <div className="sim-header-right">
+          <div className="sim-header-actions" role="group" aria-label="보기 모드">
+            <button
+              type="button"
+              aria-pressed={viewMode === "2d"}
+              className={
+                viewMode === "2d" ? "sim-pill" : "sim-pill sim-pill-secondary"
+              }
+              onClick={() => setViewMode("2d")}
+            >
+              2D
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "split"}
+              className={
+                viewMode === "split" ? "sim-pill" : "sim-pill sim-pill-secondary"
+              }
+              onClick={() => setViewMode("split")}
+            >
+              Split
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "3d"}
+              className={
+                viewMode === "3d" ? "sim-pill" : "sim-pill sim-pill-secondary"
+              }
+              onClick={() => setViewMode("3d")}
+            >
+              3D
+            </button>
+          </div>
+          <div className="sim-panel-toggles" role="group" aria-label="패널 표시">
+            <button
+              type="button"
+              className={leftPanelOpen ? "sim-icon-btn active" : "sim-icon-btn"}
+              aria-label={leftPanelOpen ? "도구 패널 접기" : "도구 패널 펼치기"}
+              aria-pressed={leftPanelOpen}
+              title={leftPanelOpen ? "도구 패널 접기" : "도구 패널 펼치기"}
+              onClick={() => setLeftPanelOpen((open) => !open)}
+            >
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <rect x="2" y="3" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="1.6" />
+                <path d="M6.5 3V15" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+            </button>
+            {viewMode !== "3d" && (
+              <button
+                type="button"
+                className={rightPanelOpen ? "sim-icon-btn active" : "sim-icon-btn"}
+                aria-label={rightPanelOpen ? "속성 패널 접기" : "속성 패널 펼치기"}
+                aria-pressed={rightPanelOpen}
+                title={rightPanelOpen ? "속성 패널 접기" : "속성 패널 펼치기"}
+                onClick={() => setRightPanelOpen((open) => !open)}
+              >
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <rect x="2" y="3" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="1.6" />
+                  <path d="M11.5 3V15" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
       </header>
       <ProjectToolbar />
       <StaleTabBanner />
-      <div className="sim-body" data-view={viewMode}>
-        <aside className="sim-panel sim-left" aria-label="도구 패널">
-          {workspaceMode === "scenario" ? (
-            <PalettePanel />
-          ) : workspaceMode === "memory" ? (
-            <MemoryPanel />
-          ) : (
-            <StructureToolPanel />
-          )}
-        </aside>
+      <div
+        className="sim-body"
+        data-view={viewMode}
+        data-left-open={leftPanelOpen}
+        data-right-open={viewMode !== "3d" && rightPanelOpen}
+      >
+        {leftPanelOpen && (
+          <aside className="sim-panel sim-left" aria-label="도구 패널">
+            {workspaceMode === "scenario" ? (
+              <PalettePanel />
+            ) : workspaceMode === "memory" ? (
+              <MemoryPanel />
+            ) : (
+              <StructureToolPanel />
+            )}
+          </aside>
+        )}
         <main id="sim-main-canvas" className="sim-canvas" tabIndex={-1}>
           {viewMode === "2d" && canvas2d}
           {viewMode === "3d" && (
@@ -162,10 +212,10 @@ export function SimulatorPage() {
           )}
           {viewMode === "split" && (
             <div className="sim-split">
-              <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="sim-split-pane">
                 {canvas2d}
               </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="sim-split-pane">
                 <ErrorBoundary>
                   {scene3d}
                 </ErrorBoundary>
@@ -173,7 +223,7 @@ export function SimulatorPage() {
             </div>
           )}
         </main>
-        {viewMode !== "3d" && (
+        {viewMode !== "3d" && rightPanelOpen && (
           <aside className="sim-panel sim-right" aria-label="속성 패널">
             {workspaceMode === "scenario" ? (
               <>

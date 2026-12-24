@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   ContactShadows,
@@ -14,6 +14,9 @@ import { FurnitureMesh } from "./FurnitureMesh";
 import { MemoryPinMarkers } from "./MemoryPinMarkers";
 import { StructureMesh } from "./StructureMesh";
 import { getStructureBounds } from "./structure3dMath";
+import "./StructureScene3D.css";
+
+type CameraPreset = "iso" | "top" | "front";
 import {
   canWalkBetween,
   findWalkLookTarget,
@@ -229,6 +232,7 @@ export function StructureScene3D({
   const structure = useSimulatorStore((state) => state.structure);
   const furniture = useSimulatorStore((state) => state.furniture);
   const navigationMode = useSimulatorStore((state) => state.navigationMode);
+  const setNavigationMode = useSimulatorStore((state) => state.setNavigationMode);
   const activeMaterials = useSimulatorStore((state) => state.activeMaterials);
   const { clearFractionByOpening } = useFurnitureReview();
   const viewpoints = useSimulatorStore((state) => state.savedViewpoints);
@@ -238,33 +242,50 @@ export function StructureScene3D({
   const activeViewpoint = viewpoints.find(
     (viewpoint) => viewpoint.id === activeViewpointId
   );
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>("iso");
+  const [presetVersion, setPresetVersion] = useState(0);
+
   const bounds = useMemo(() => getStructureBounds(structure), [structure]);
   const maxDimension = Math.max(bounds.width, bounds.height, 4000);
   const target = useMemo<[number, number, number]>(
-    () => [bounds.centerX, structure.ceilingHeight * 0.38, bounds.centerY],
+    () => [bounds.centerX, structure.ceilingHeight * 0.35, bounds.centerY],
     [bounds.centerX, bounds.centerY, structure.ceilingHeight]
   );
-  const position = useMemo<[number, number, number]>(
-    () =>
-      activeViewpoint
-        ? [
-            activeViewpoint.position.x,
-            activeViewpoint.position.y,
-            activeViewpoint.position.z,
-          ]
-        : [
-            bounds.centerX + maxDimension * 1.45,
-            Math.max(structure.ceilingHeight * 1.9, maxDimension * 1.05),
-            bounds.centerY + maxDimension * 1.55,
-          ],
-    [
-      activeViewpoint,
-      bounds.centerX,
-      bounds.centerY,
-      maxDimension,
-      structure.ceilingHeight,
-    ]
-  );
+  const position = useMemo<[number, number, number]>(() => {
+    if (activeViewpoint) {
+      return [
+        activeViewpoint.position.x,
+        activeViewpoint.position.y,
+        activeViewpoint.position.z,
+      ];
+    }
+    if (cameraPreset === "top") {
+      return [
+        bounds.centerX,
+        Math.max(structure.ceilingHeight * 3.2, maxDimension * 1.9),
+        bounds.centerY + maxDimension * 0.08,
+      ];
+    }
+    if (cameraPreset === "front") {
+      return [
+        bounds.centerX,
+        Math.max(structure.ceilingHeight * 1.25, maxDimension * 0.55),
+        bounds.centerY + maxDimension * 1.65,
+      ];
+    }
+    return [
+      bounds.centerX + maxDimension * 1.25,
+      Math.max(structure.ceilingHeight * 1.85, maxDimension * 0.98),
+      bounds.centerY + maxDimension * 1.35,
+    ];
+  }, [
+    activeViewpoint,
+    bounds.centerX,
+    bounds.centerY,
+    cameraPreset,
+    maxDimension,
+    structure.ceilingHeight,
+  ]);
   const cameraTarget = useMemo<[number, number, number]>(
     () =>
       activeViewpoint
@@ -276,12 +297,56 @@ export function StructureScene3D({
         : target,
     [activeViewpoint, target]
   );
-  const far = maxDimension * 8;
+  const far = maxDimension * 10;
+  const isWalking = navigationMode === "walk";
+
+  const selectPreset = (preset: CameraPreset) => {
+    if (isWalking) setNavigationMode("orbit");
+    setCameraPreset(preset);
+    setPresetVersion((version) => version + 1);
+  };
 
   return (
-    <div style={{ width: "100%", height: "100%", minHeight: 560 }}>
+    <div className="scene3d-shell">
+      {isWalking && (
+        <div className="scene3d-walk-hint">
+          WASD · 방향키 이동 · 드래그로 시선 회전
+        </div>
+      )}
+      <div className="scene3d-hud" role="group" aria-label="3D 카메라 시점">
+        <button
+          type="button"
+          className={!isWalking && cameraPreset === "iso" ? "active" : undefined}
+          onClick={() => selectPreset("iso")}
+        >
+          기본 시점
+        </button>
+        <button
+          type="button"
+          className={!isWalking && cameraPreset === "top" ? "active" : undefined}
+          onClick={() => selectPreset("top")}
+        >
+          위에서
+        </button>
+        <button
+          type="button"
+          className={!isWalking && cameraPreset === "front" ? "active" : undefined}
+          onClick={() => selectPreset("front")}
+        >
+          정면
+        </button>
+        <span className="scene3d-hud-divider" aria-hidden="true" />
+        <button
+          type="button"
+          className={isWalking ? "active" : undefined}
+          aria-pressed={isWalking}
+          onClick={() => setNavigationMode(isWalking ? "orbit" : "walk")}
+        >
+          1인칭 걷기
+        </button>
+      </div>
       <Canvas
-        camera={{ position, fov: memoryMode ? 65 : 42, near: 10, far }}
+        camera={{ position, fov: isWalking || memoryMode ? 60 : 40, near: 10, far }}
         dpr={[1, 1.5]}
         shadows
         gl={{ antialias: true, alpha: false, logarithmicDepthBuffer: true }}
@@ -291,22 +356,25 @@ export function StructureScene3D({
           target={cameraTarget}
           near={10}
           far={far}
-          fov={memoryMode ? 65 : 42}
-          resetKey={`${memoryMode ? "memory" : "scene"}:${navigationMode}`}
+          fov={isWalking || memoryMode ? 60 : 40}
+          resetKey={`${memoryMode ? "memory" : "scene"}:${navigationMode}:${cameraPreset}:${presetVersion}`}
         />
-        <color attach="background" args={["#f1ece4"]} />
-        <fog attach="fog" args={["#f1ece4", maxDimension * 1.5, far * 0.7]} />
-        <Environment files={apartmentHdrUrl} />
-        <ambientLight intensity={0.38} color="#fff4ea" />
-        <hemisphereLight args={["#fff7ef", "#baa793", 0.52]} />
+        <color attach="background" args={["#f6f3ee"]} />
+        <fog attach="fog" args={["#f6f3ee", maxDimension * 3.8, far * 0.92]} />
+        <Environment files={apartmentHdrUrl} environmentIntensity={0.65} />
+        <ambientLight intensity={0.42} color="#fffaf3" />
+        <hemisphereLight args={["#ffffff", "#cfc3b4", 0.58]} />
         <directionalLight
           position={[
-            bounds.centerX + maxDimension,
-            maxDimension * 1.7,
-            bounds.centerY + maxDimension * 0.6,
+            bounds.centerX + maxDimension * 0.95,
+            maxDimension * 1.65,
+            bounds.centerY + maxDimension * 0.65,
           ]}
-          intensity={1.05}
+          intensity={1.25}
+          color="#fff9f0"
           castShadow
+          shadow-bias={-0.0005}
+          shadow-normalBias={18}
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
           shadow-camera-left={-maxDimension}
@@ -315,6 +383,15 @@ export function StructureScene3D({
           shadow-camera-bottom={-maxDimension}
           shadow-camera-near={100}
           shadow-camera-far={maxDimension * 4}
+        />
+        <directionalLight
+          position={[
+            bounds.centerX - maxDimension * 0.9,
+            maxDimension * 0.85,
+            bounds.centerY - maxDimension * 0.7,
+          ]}
+          intensity={0.35}
+          color="#e8f0f8"
         />
         <StructureMesh
           structure={structure}
@@ -327,21 +404,21 @@ export function StructureScene3D({
         {memoryMode && <MemoryPinMarkers />}
         <ContactShadows
           position={[bounds.centerX, 2, bounds.centerY]}
-          opacity={0.18}
+          opacity={0.28}
           scale={maxDimension * 1.8}
-          blur={1.8}
-          far={structure.ceilingHeight * 1.5}
+          blur={1.6}
+          far={structure.ceilingHeight * 1.6}
           resolution={1024}
-          color="#756459"
+          color="#5c4f44"
         />
-        {memoryMode && navigationMode === "walk" ? (
+        {isWalking ? (
           <WalkControls />
         ) : (
           <OrbitControls
             makeDefault
             target={cameraTarget}
             maxPolarAngle={Math.PI / 2.03}
-            minPolarAngle={0.3}
+            minPolarAngle={0.08}
             minDistance={800}
             maxDistance={maxDimension * 5}
             enableDamping
