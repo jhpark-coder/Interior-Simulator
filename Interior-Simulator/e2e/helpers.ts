@@ -1,7 +1,42 @@
 import { expect, type Dialog, type Locator, type Page } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
 
 const LAST_PROJECT_KEY = "interior-simulator-last-project";
 const DATABASE_NAME = "interior-simulator";
+const LIVE_FRAME_PATH = path.resolve(process.cwd(), "test-results", "live-frame.jpg");
+
+const streamedPages = new WeakSet<Page>();
+
+async function attachLiveScreencastIfEnabled(page: Page) {
+  if (process.env.LIVE_REPLAY !== "1" || streamedPages.has(page)) return;
+  streamedPages.add(page);
+  try {
+    fs.mkdirSync(path.dirname(LIVE_FRAME_PATH), { recursive: true });
+    const cdp = await page.context().newCDPSession(page);
+    cdp.on("Page.screencastFrame", async (event) => {
+      try {
+        const tmp = `${LIVE_FRAME_PATH}.tmp`;
+        fs.writeFileSync(tmp, Buffer.from(event.data, "base64"));
+        fs.renameSync(tmp, LIVE_FRAME_PATH);
+      } catch {
+        // ignore concurrent frame write errors
+      }
+      await cdp
+        .send("Page.screencastFrameAck", { sessionId: event.sessionId })
+        .catch(() => undefined);
+    });
+    await cdp.send("Page.startScreencast", {
+      format: "jpeg",
+      quality: 65,
+      maxWidth: 1120,
+      maxHeight: 720,
+      everyNthFrame: 1,
+    });
+  } catch {
+    // non-Chromium or closed page
+  }
+}
 
 // StructureCanvas.fitStructure의 여백과 같은 값. 구조가 비어 있을 때 평면도의
 // 왼쪽 위 모서리가 캔버스 (72, 72)에 놓인다.
@@ -40,6 +75,7 @@ export function activeStructure(project: StoredProject): StoredStructure {
 }
 
 export async function openApp(page: Page) {
+  await attachLiveScreencastIfEnabled(page);
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "작업 단계" })).toBeVisible();
 }

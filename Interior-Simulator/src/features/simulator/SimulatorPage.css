@@ -243,6 +243,26 @@
   font-weight: 400;
 }
 
+@media (max-width: 1360px) {
+  .sim-header {
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    gap: 10px;
+  }
+
+  .sim-body {
+    grid-template-columns: 236px minmax(0, 1fr) 248px;
+  }
+
+  .sim-body[data-left-open="true"][data-right-open="false"] {
+    grid-template-columns: 236px minmax(0, 1fr);
+  }
+
+  .sim-body[data-left-open="false"][data-right-open="true"] {
+    grid-template-columns: minmax(0, 1fr) 248px;
+  }
+}
+
 @media (max-width: 1100px) {
   .sim-body,
   .sim-body[data-left-open="true"][data-right-open="false"],

@@ -140,9 +140,12 @@ test.describe("Phase 7 제품 품질: 접근성·모바일·시각 렌더링", (
     await step(page, "구경하기").click();
     const sceneCanvas = page.locator("main canvas").first();
     await expect(sceneCanvas).toBeVisible({ timeout: 15_000 });
-    const box3d = await sceneCanvas.boundingBox();
-    expect(box3d?.width ?? 0).toBeGreaterThan(200);
-    expect(box3d?.height ?? 0).toBeGreaterThan(200);
+    await expect
+      .poll(async () => {
+        const box = await sceneCanvas.boundingBox();
+        return box && box.width > 200 && box.height > 200;
+      })
+      .toBe(true);
 
     expect(pageErrors).toEqual([]);
   });
