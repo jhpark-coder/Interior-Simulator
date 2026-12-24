@@ -14,9 +14,22 @@ import { FurnitureMesh } from "./FurnitureMesh";
 import { MemoryPinMarkers } from "./MemoryPinMarkers";
 import { StructureMesh } from "./StructureMesh";
 import { getStructureBounds } from "./structure3dMath";
+import {
+  COMPASS_LABELS,
+  computeSunState,
+  formatSolarHour,
+  type CompassFacing,
+} from "./sunlightMath";
 import "./StructureScene3D.css";
 
 type CameraPreset = "iso" | "top" | "front";
+const COMPASS_OPTIONS: CompassFacing[] = ["south", "east", "west", "north"];
+const TIME_PRESETS: Array<{ label: string; hour: number }> = [
+  { label: "오전 9시", hour: 9 },
+  { label: "정오 12시", hour: 12 },
+  { label: "오후 4시", hour: 16 },
+  { label: "오후 6시", hour: 18 },
+];
 import {
   canWalkBetween,
   findWalkLookTarget,
@@ -244,9 +257,16 @@ export function StructureScene3D({
   );
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>("iso");
   const [presetVersion, setPresetVersion] = useState(0);
+  const [sunPanelOpen, setSunPanelOpen] = useState(false);
+  const [sunFacing, setSunFacing] = useState<CompassFacing>("south");
+  const [sunHour, setSunHour] = useState(14);
 
   const bounds = useMemo(() => getStructureBounds(structure), [structure]);
   const maxDimension = Math.max(bounds.width, bounds.height, 4000);
+  const sun = useMemo(
+    () => computeSunState(sunFacing, sunHour, bounds, maxDimension),
+    [bounds, maxDimension, sunFacing, sunHour]
+  );
   const target = useMemo<[number, number, number]>(
     () => [bounds.centerX, structure.ceilingHeight * 0.35, bounds.centerY],
     [bounds.centerX, bounds.centerY, structure.ceilingHeight]
@@ -313,6 +333,64 @@ export function StructureScene3D({
           WASD · 방향키 이동 · 드래그로 시선 회전
         </div>
       )}
+      {sunPanelOpen && (
+        <div
+          className="scene3d-sun-panel"
+          role="region"
+          aria-label="3D 채광 설정"
+        >
+          <div className="scene3d-sun-head">
+            <strong>채광 시뮬레이션</strong>
+            <span>
+              {COMPASS_LABELS[sunFacing]} · {formatSolarHour(sunHour)} · 고도{" "}
+              {sun.elevationDeg}°
+            </span>
+          </div>
+          <div
+            className="scene3d-sun-row"
+            role="group"
+            aria-label="건물 향 선택"
+          >
+            {COMPASS_OPTIONS.map((facing) => (
+              <button
+                key={facing}
+                type="button"
+                aria-pressed={sunFacing === facing}
+                className={sunFacing === facing ? "active" : undefined}
+                onClick={() => setSunFacing(facing)}
+              >
+                {COMPASS_LABELS[facing]}
+              </button>
+            ))}
+          </div>
+          <label className="scene3d-sun-slider">
+            <span>시간대</span>
+            <input
+              type="range"
+              aria-label="채광 시간"
+              min={6}
+              max={20}
+              step={0.5}
+              value={sunHour}
+              onChange={(event) => setSunHour(Number(event.target.value))}
+            />
+          </label>
+          <div className="scene3d-sun-row">
+            {TIME_PRESETS.map((preset) => (
+              <button
+                key={preset.hour}
+                type="button"
+                className={
+                  Math.abs(sunHour - preset.hour) < 0.25 ? "active" : undefined
+                }
+                onClick={() => setSunHour(preset.hour)}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="scene3d-hud" role="group" aria-label="3D 카메라 시점">
         <button
           type="button"
@@ -344,6 +422,15 @@ export function StructureScene3D({
         >
           1인칭 걷기
         </button>
+        <span className="scene3d-hud-divider" aria-hidden="true" />
+        <button
+          type="button"
+          className={sunPanelOpen ? "active" : undefined}
+          aria-expanded={sunPanelOpen}
+          onClick={() => setSunPanelOpen((open) => !open)}
+        >
+          채광
+        </button>
       </div>
       <Canvas
         camera={{ position, fov: isWalking || memoryMode ? 60 : 40, near: 10, far }}
@@ -359,19 +446,15 @@ export function StructureScene3D({
           fov={isWalking || memoryMode ? 60 : 40}
           resetKey={`${memoryMode ? "memory" : "scene"}:${navigationMode}:${cameraPreset}:${presetVersion}`}
         />
-        <color attach="background" args={["#f6f3ee"]} />
-        <fog attach="fog" args={["#f6f3ee", maxDimension * 3.8, far * 0.92]} />
-        <Environment files={apartmentHdrUrl} environmentIntensity={0.65} />
-        <ambientLight intensity={0.42} color="#fffaf3" />
-        <hemisphereLight args={["#ffffff", "#cfc3b4", 0.58]} />
+        <color attach="background" args={[sun.skyColor]} />
+        <fog attach="fog" args={[sun.skyColor, maxDimension * 3.8, far * 0.92]} />
+        <Environment files={apartmentHdrUrl} environmentIntensity={0.62} />
+        <ambientLight intensity={sun.ambientIntensity} color="#fffaf3" />
+        <hemisphereLight args={["#ffffff", "#cfc3b4", 0.52]} />
         <directionalLight
-          position={[
-            bounds.centerX + maxDimension * 0.95,
-            maxDimension * 1.65,
-            bounds.centerY + maxDimension * 0.65,
-          ]}
-          intensity={1.25}
-          color="#fff9f0"
+          position={sun.position}
+          intensity={sun.intensity}
+          color={sun.color}
           castShadow
           shadow-bias={-0.0005}
           shadow-normalBias={18}

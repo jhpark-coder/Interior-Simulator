@@ -71,6 +71,84 @@
   pointer-events: none;
 }
 
+.scene3d-sun-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 66px;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: 310px;
+  max-width: calc(100% - 24px);
+  padding: 12px 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scene3d-sun-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+}
+
+.scene3d-sun-head strong {
+  color: var(--ink);
+}
+
+.scene3d-sun-head span {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.scene3d-sun-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.scene3d-sun-row button {
+  border: 1px solid var(--panel-border);
+  border-radius: 7px;
+  padding: 5px 4px;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scene3d-sun-row button:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.scene3d-sun-row button.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.scene3d-sun-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.scene3d-sun-slider input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
 @media (max-width: 768px) {
   .scene3d-shell {
     min-height: 420px;
