@@ -486,12 +486,14 @@ export function StructureScene3D({
         ))}
         {memoryMode && <MemoryPinMarkers />}
         <ContactShadows
+          key={`${structure.id}:${structure.walls.length}:${furniture.length}`}
           position={[bounds.centerX, 2, bounds.centerY]}
+          frames={1}
           opacity={0.28}
           scale={maxDimension * 1.8}
           blur={1.6}
           far={structure.ceilingHeight * 1.6}
-          resolution={1024}
+          resolution={512}
           color="#5c4f44"
         />
         {isWalking ? (
