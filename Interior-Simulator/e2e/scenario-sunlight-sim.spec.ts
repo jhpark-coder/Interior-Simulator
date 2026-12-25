@@ -20,11 +20,14 @@ test.describe("시나리오 5: 3D 채광 시뮬레이션 (향·시간대별 햇�
 
     const hud = page.getByRole("group", { name: "3D 카메라 시점" });
     await expect(hud).toBeVisible({ timeout: 15_000 });
+    await expect
+      .poll(async () => ((await page.locator("main canvas").first().boundingBox())?.height ?? 0))
+      .toBeGreaterThan(200);
     await humanPause(page, 600);
 
     await hud.getByRole("button", { name: "채광" }).click();
     const sunPanel = page.getByRole("region", { name: "3D 채광 설정" });
-    await expect(sunPanel).toBeVisible();
+    await expect(sunPanel).toBeVisible({ timeout: 15_000 });
     await expect(sunPanel).toContainText("남향");
 
     const compassGroup = sunPanel.getByRole("group", { name: "건물 향 선택" });
