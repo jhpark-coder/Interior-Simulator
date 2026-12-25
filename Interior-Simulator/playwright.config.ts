@@ -7,6 +7,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  expect: {
+    // GPU 없는 Ubuntu CI(SwiftShader WebGL)의 첫 3D 셰이더 컴파일 지연을 흡수한다.
+    timeout: process.env.CI ? 15_000 : 5_000,
+  },
   reporter: process.env.CI
     ? [["github"], ["list"], ["html", { open: "never" }]]
     : "list",
