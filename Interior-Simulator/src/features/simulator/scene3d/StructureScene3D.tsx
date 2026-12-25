@@ -458,8 +458,8 @@ export function StructureScene3D({
           castShadow
           shadow-bias={-0.0005}
           shadow-normalBias={18}
-          shadow-mapSize-width={2048}
-          shadow-mapSize-height={2048}
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
           shadow-camera-left={-maxDimension}
           shadow-camera-right={maxDimension}
           shadow-camera-top={maxDimension}
