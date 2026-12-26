@@ -87,6 +87,7 @@ export type ItemDefinition = {
   width: number;
   depth: number;
   height: number;
+  defaultColor?: string;
   tags: string[];
   keywords: string[];
 };

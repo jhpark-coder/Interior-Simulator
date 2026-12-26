@@ -1,4 +1,5 @@
 import type { Door, FurnitureType, ItemDefinition, Room, Window } from "./types";
+import { FURNITURE_STYLE_VARIANTS } from "./catalogVariants";
 
 export const DEFAULT_ROOM: Room = {
   width: 4000,
@@ -1311,6 +1312,7 @@ export const ITEM_CATALOG: ItemDefinition[] = [
     tags: ["파티션", "가벽", "공간분리", "원룸", "소품"],
     keywords: ["partition", "room divider", "파티션", "가벽", "공간분리"],
   },
+  ...FURNITURE_STYLE_VARIANTS,
 ];
 
 // Legacy support

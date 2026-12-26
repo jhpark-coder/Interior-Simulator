@@ -223,6 +223,7 @@ export function PalettePanel() {
       width: item.width,
       depth: item.depth,
       height: item.height,
+      ...(item.defaultColor ? { color: item.defaultColor } : {}),
     });
   };
 
@@ -668,7 +669,16 @@ export function PalettePanel() {
                       fontSize: "13px",
                     }}
                   >
-                    <div style={{ fontWeight: 500 }}>{item.label}</div>
+                    <div className="palette-item-label">
+                      {item.defaultColor && (
+                        <span
+                          className="palette-color-swatch"
+                          style={{ backgroundColor: item.defaultColor }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{item.label}</span>
+                    </div>
                     <div style={{ fontSize: "11px", color: "#666" }}>
                       {item.width}×{item.depth}×{item.height}mm
                     </div>
@@ -732,7 +742,16 @@ export function PalettePanel() {
                       fontSize: "13px",
                     }}
                   >
-                    <div style={{ fontWeight: 500 }}>{item.label}</div>
+                    <div className="palette-item-label">
+                      {item.defaultColor && (
+                        <span
+                          className="palette-color-swatch"
+                          style={{ backgroundColor: item.defaultColor }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{item.label}</span>
+                    </div>
                     <div style={{ fontSize: "11px", color: "#666" }}>
                       {item.width}×{item.depth}×{item.height}mm
                     </div>

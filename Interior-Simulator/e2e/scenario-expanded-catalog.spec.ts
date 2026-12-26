@@ -24,7 +24,7 @@ async function addFilteredItem(
   await humanPause(page, 350);
 }
 
-test.describe("시나리오 12: 대규모 가구 카탈로그(100종) 공간 필터 탐색 및 3D 렌더링", () => {
+test.describe("시나리오 12: 대규모 가구 카탈로그(160종) 공간 필터 탐색 및 3D 렌더링", () => {
   test("Step 1. 공간별 탭(거실·드레스룸·서재·가전·소품)으로 신규 가구 5종 배치 및 3D Split 확인", async ({
     page,
   }) => {
@@ -37,7 +37,7 @@ test.describe("시나리오 12: 대규모 가구 카탈로그(100종) 공간 필
     await humanPause(page, 400);
 
     const tabs = page.getByRole("group", { name: "공간별 가구 분류" });
-    await expect(tabs.getByRole("button", { name: /전체/ })).toContainText("100");
+    await expect(tabs.getByRole("button", { name: /전체/ })).toContainText("160");
 
     // 1. 거실: ㄱ자 카우치 소파 (2800x1750, 거실·주방 x: 3200..6200)
     await addFilteredItem(page, /^거실/, /ㄱ자 카우치 소파 \(4인\)/, { x: 3300, y: 5000 });
