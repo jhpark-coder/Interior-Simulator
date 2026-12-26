@@ -5,6 +5,10 @@ import type { CustomItemDefinition, FurnitureType, ItemCategory, ItemDefinition 
 import { useSimulatorStore } from "../store/useSimulatorStore";
 import { FURNITURE_CATALOG } from "../constants";
 import { getFlowStepTarget } from "./shell/workspaceFlow";
+import {
+  ROOM_FURNITURE_SETS,
+  type RoomFurnitureSetId,
+} from "../domain/scenario/roomSets";
 
 const CUSTOM_ITEMS_KEY = "interior-simulator-custom-items";
 
@@ -77,6 +81,7 @@ export function PalettePanel() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [customItems, setCustomItems] = useState<CustomItemDefinition[]>(loadCustomItems);
   const [showCustomForm, setShowCustomForm] = useState(false);
+  const [roomSetNotice, setRoomSetNotice] = useState<string | null>(null);
 
   // Custom form state
   const [formName, setFormName] = useState("");
@@ -90,6 +95,7 @@ export function PalettePanel() {
   const [formInnerHeight, setFormInnerHeight] = useState("");
 
   const setPendingFurniture = useSimulatorStore((state) => state.setPendingFurniture);
+  const applyRoomSet = useSimulatorStore((state) => state.applyRoomSet);
   const viewMode = useSimulatorStore((state) => state.viewMode);
   const setViewMode = useSimulatorStore((state) => state.setViewMode);
   const setWorkspaceMode = useSimulatorStore((state) => state.setWorkspaceMode);
@@ -201,8 +207,46 @@ export function PalettePanel() {
     boxSizing: "border-box",
   };
 
+  const handleApplyRoomSet = (setId: RoomFurnitureSetId, name: string) => {
+    const result = applyRoomSet(setId);
+    if (result.placedCount === 0) {
+      setRoomSetNotice(`${name}를 놓을 빈 공간이 부족합니다.`);
+      return;
+    }
+    const location = result.roomName ? ` (${result.roomName})` : "";
+    const skipped = result.skippedCount > 0 ? `, ${result.skippedCount}개 공간 부족` : "";
+    setRoomSetNotice(`${name} ${result.placedCount}개 배치 완료${location}${skipped}`);
+  };
+
   return (
     <div className="palette-panel">
+      {/* Room Sets Quick Placement */}
+      <div className="palette-room-sets">
+        <p className="panel-kicker">원클릭 세트</p>
+        <h2 className="panel-title">방별 추천 세트</h2>
+        <p className="panel-subtitle">방 크기에 맞춰 주요 가구를 한 번에 배치합니다</p>
+        <div className="palette-preset-row" style={{ marginTop: "8px" }}>
+          {ROOM_FURNITURE_SETS.map((set) => (
+            <button
+              key={set.id}
+              type="button"
+              className="palette-preset-chip"
+              title={set.description}
+              onClick={() => handleApplyRoomSet(set.id, set.name)}
+            >
+              + {set.name}
+            </button>
+          ))}
+        </div>
+        {roomSetNotice && (
+          <p className="panel-subtitle" role="status" style={{ marginTop: "6px" }}>
+            {roomSetNotice}
+          </p>
+        )}
+      </div>
+
+      <hr style={{ border: "none", borderTop: "1px solid #e0e0e0", margin: "0.25rem 0 0.5rem" }} />
+
       {/* My Furniture Section - Always at top */}
       <div>
         <p className="panel-kicker">나의 가구</p>

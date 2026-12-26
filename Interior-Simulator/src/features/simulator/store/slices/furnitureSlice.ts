@@ -19,6 +19,10 @@ import {
 } from "../../utils";
 import { createId } from "../createId";
 import { pushSnapshotFromState } from "./historySlice";
+import {
+  planRoomSetPlacement,
+  type RoomFurnitureSetId,
+} from "../../domain/scenario/roomSets";
 
 type PendingFurniture = Omit<FurnitureItem, "id">;
 type PendingFurniturePreset = Partial<
@@ -117,6 +121,11 @@ export type FurnitureSliceState = {
   cancelPlacementFurniture: () => void;
   cancelPending: () => void;
   addFurniture: (type: FurnitureType, overrides?: Partial<FurnitureItem>) => void;
+  applyRoomSet: (setId: RoomFurnitureSetId) => {
+    placedCount: number;
+    skippedCount: number;
+    roomName: string | null;
+  };
   updateFurniture: (id: string, patch: Partial<FurnitureItem>) => void;
   removeFurniture: (id: string) => void;
   /** 비어 있는 주변 자리에 복제해 선택한다. 자리가 없으면 null. */
@@ -384,6 +393,36 @@ export const createFurnitureSlice: StateCreator<
       historyPast: past,
       historyFuture: future,
     }));
+  },
+
+  applyRoomSet: (setId) => {
+    const { structure, furniture } = get();
+    const plan = planRoomSetPlacement(setId, structure, furniture);
+    if (plan.placed.length === 0) {
+      return {
+        placedCount: 0,
+        skippedCount: plan.skippedCount,
+        roomName: plan.roomName,
+      };
+    }
+
+    const created: FurnitureItem[] = plan.placed.map((draft) => ({
+      ...draft,
+      id: createId(),
+    }));
+    const { past, future } = pushSnapshotFromState(get);
+    set((state) => ({
+      furniture: [...state.furniture, ...created],
+      selectedEntity: { kind: "furniture", id: created[created.length - 1].id },
+      historyPast: past,
+      historyFuture: future,
+      validationErrors: [],
+    }));
+    return {
+      placedCount: created.length,
+      skippedCount: plan.skippedCount,
+      roomName: plan.roomName,
+    };
   },
 
   updateFurniture: (id, patch) => {
