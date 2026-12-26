@@ -31,12 +31,16 @@ export type FurnitureType =
   | "bed" | "desk" | "chair" | "closet" | "display-cabinet" | "bookshelf" | "sofa" | "table"
   | "tv-stand" | "coffee-table" | "nightstand" | "vanity" | "dresser"
   | "kitchen-island" | "shoe-cabinet" | "rug" | "floor-lamp" | "plant"
+  | "sectional-sofa" | "recliner" | "bunk-bed" | "wardrobe-rack" | "mirror"
+  | "sideboard" | "bar-stool" | "round-table" | "l-desk" | "kitchen-cabinet"
+  | "piano" | "treadmill" | "pet-house"
   // Appliances
   | "refrigerator" | "washing-machine" | "dryer" | "dishwasher" | "oven" | "microwave"
+  | "kimchi-fridge" | "styler"
   // Electronics
   | "tv" | "air-conditioner" | "air-purifier" | "humidifier" | "monitor-stand" | "monitor-arm"
   // Fixtures
-  | "sink" | "toilet" | "bathtub" | "shower"
+  | "sink" | "toilet" | "bathtub" | "shower" | "bathroom-vanity"
   // Custom
   | "custom";
 

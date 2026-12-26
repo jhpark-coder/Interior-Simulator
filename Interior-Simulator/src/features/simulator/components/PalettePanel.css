@@ -140,3 +140,40 @@
   background: var(--accent-soft);
   color: var(--accent);
 }
+
+.palette-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.palette-filter-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.palette-filter-tab:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.palette-filter-tab.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.palette-filter-count {
+  font-size: 0.68rem;
+  opacity: 0.8;
+}

@@ -19,31 +19,105 @@ const categoryOptions: { value: ItemCategory; label: string }[] = [
   { value: "fixture", label: "설비" },
 ];
 
+type SpaceFilterId =
+  | "all"
+  | "living"
+  | "bedroom"
+  | "kitchen"
+  | "study"
+  | "dressroom"
+  | "appliances"
+  | "decor";
+
+const SPACE_FILTERS: { id: SpaceFilterId; label: string; match: (item: ItemDefinition) => boolean }[] = [
+  { id: "all", label: "전체", match: () => true },
+  {
+    id: "living",
+    label: "거실",
+    match: (item) =>
+      item.tags.some((t) => ["거실", "소파", "카우치", "리클라이너", "거실장", "커피테이블", "사이드보드"].includes(t)),
+  },
+  {
+    id: "bedroom",
+    label: "침실",
+    match: (item) =>
+      item.tags.some((t) => ["침실", "침대", "아이방", "협탁", "화장대"].includes(t)),
+  },
+  {
+    id: "kitchen",
+    label: "주방·식당",
+    match: (item) =>
+      item.tags.some((t) => ["주방", "식탁", "아일랜드", "홈바", "팬트리", "렌지대", "홈카페"].includes(t)),
+  },
+  {
+    id: "study",
+    label: "서재·취미",
+    match: (item) =>
+      item.tags.some((t) => ["서재", "홈오피스", "취미", "홈짐", "악기", "책상", "책장"].includes(t)),
+  },
+  {
+    id: "dressroom",
+    label: "드레스룸·현관",
+    match: (item) =>
+      item.tags.some((t) => ["드레스룸", "현관", "신발장", "행거", "수납", "전신거울"].includes(t)),
+  },
+  {
+    id: "appliances",
+    label: "가전·설비",
+    match: (item) =>
+      item.category === "appliance" ||
+      item.category === "electronics" ||
+      item.category === "fixture" ||
+      item.tags.includes("욕실"),
+  },
+  {
+    id: "decor",
+    label: "소품·반려동물",
+    match: (item) =>
+      item.tags.some((t) => ["소품", "조명", "화분", "러그", "반려동물", "파티션", "전신거울"].includes(t)),
+  },
+];
+
 const CATEGORY_TYPES: Record<ItemCategory, { type: FurnitureType; label: string }[]> = {
   furniture: [
     { type: "bed", label: "침대" },
+    { type: "bunk-bed", label: "2층 침대" },
     { type: "desk", label: "책상" },
+    { type: "l-desk", label: "ㄱ자 책상" },
     { type: "chair", label: "의자" },
+    { type: "bar-stool", label: "바 스툴·벤치" },
     { type: "closet", label: "수납장" },
+    { type: "wardrobe-rack", label: "시스템 행거" },
     { type: "display-cabinet", label: "장식장" },
     { type: "bookshelf", label: "책장" },
     { type: "sofa", label: "소파" },
+    { type: "sectional-sofa", label: "카우치 소파" },
+    { type: "recliner", label: "리클라이너" },
     { type: "table", label: "테이블" },
+    { type: "round-table", label: "원형 테이블" },
     { type: "tv-stand", label: "거실장" },
     { type: "coffee-table", label: "커피테이블" },
+    { type: "sideboard", label: "사이드보드" },
     { type: "nightstand", label: "협탁" },
     { type: "vanity", label: "화장대" },
+    { type: "mirror", label: "전신 거울" },
     { type: "dresser", label: "서랍장" },
     { type: "kitchen-island", label: "아일랜드 식탁" },
+    { type: "kitchen-cabinet", label: "주방 수납장" },
     { type: "shoe-cabinet", label: "신발장" },
     { type: "rug", label: "러그" },
     { type: "floor-lamp", label: "스탠드 조명" },
     { type: "plant", label: "화분" },
+    { type: "piano", label: "피아노" },
+    { type: "treadmill", label: "홈짐 기구" },
+    { type: "pet-house", label: "반려동물 가구" },
   ],
   appliance: [
     { type: "refrigerator", label: "냉장고" },
+    { type: "kimchi-fridge", label: "김치냉장고·셀러" },
     { type: "washing-machine", label: "세탁기" },
     { type: "dryer", label: "건조기" },
+    { type: "styler", label: "의류관리기" },
     { type: "dishwasher", label: "식기세척기" },
     { type: "oven", label: "오븐" },
     { type: "microwave", label: "전자레인지" },
@@ -56,6 +130,7 @@ const CATEGORY_TYPES: Record<ItemCategory, { type: FurnitureType; label: string 
   ],
   fixture: [
     { type: "sink", label: "싱크대" },
+    { type: "bathroom-vanity", label: "욕실 세면대" },
     { type: "toilet", label: "변기" },
     { type: "bathtub", label: "욕조" },
     { type: "shower", label: "샤워부스" },
@@ -78,6 +153,7 @@ function saveCustomItems(items: CustomItemDefinition[]) {
 
 export function PalettePanel() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [spaceFilter, setSpaceFilter] = useState<SpaceFilterId>("all");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [customItems, setCustomItems] = useState<CustomItemDefinition[]>(loadCustomItems);
   const [showCustomForm, setShowCustomForm] = useState(false);
@@ -106,10 +182,23 @@ export function PalettePanel() {
     saveCustomItems(customItems);
   }, [customItems]);
 
-  // Search results
+  // Search & space filter results
+  const allItems = useMemo(() => searchItems(""), []);
+
+  const spaceCounts = useMemo(() => {
+    const counts = {} as Record<SpaceFilterId, number>;
+    for (const filter of SPACE_FILTERS) {
+      counts[filter.id] = allItems.filter(filter.match).length;
+    }
+    return counts;
+  }, [allItems]);
+
   const searchResults = useMemo(() => {
-    return searchItems(searchQuery);
-  }, [searchQuery]);
+    const byQuery = searchItems(searchQuery);
+    if (spaceFilter === "all") return byQuery;
+    const active = SPACE_FILTERS.find((f) => f.id === spaceFilter);
+    return active ? byQuery.filter(active.match) : byQuery;
+  }, [searchQuery, spaceFilter]);
 
   // Group by category
   const groupedResults = useMemo(() => {
@@ -507,7 +596,7 @@ export function PalettePanel() {
       </div>
 
       {/* Search Box */}
-      <div style={{ marginBottom: "1rem" }}>
+      <div style={{ marginBottom: "0.6rem" }}>
         <input
           type="text"
           placeholder="소파, 냉장고, TV 등..."
@@ -521,6 +610,30 @@ export function PalettePanel() {
             fontSize: "14px",
           }}
         />
+      </div>
+
+      {/* Space / Category Filter Tabs */}
+      <div
+        className="palette-filter-tabs"
+        role="group"
+        aria-label="공간별 가구 분류"
+        style={{ marginBottom: "0.75rem" }}
+      >
+        {SPACE_FILTERS.map((filter) => {
+          const isActive = spaceFilter === filter.id;
+          return (
+            <button
+              key={filter.id}
+              type="button"
+              className={`palette-filter-tab${isActive ? " is-active" : ""}`}
+              aria-pressed={isActive}
+              onClick={() => setSpaceFilter(filter.id)}
+            >
+              <span>{filter.label}</span>
+              <span className="palette-filter-count">{spaceCounts[filter.id]}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Favorites Section */}

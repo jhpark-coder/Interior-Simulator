@@ -29,6 +29,24 @@ import {
   TvStandMesh,
   VanityMesh,
 } from "./meshes/InteriorDecorMesh";
+import {
+  BarStoolMesh,
+  BathroomVanityMesh,
+  BunkBedMesh,
+  KimchiFridgeMesh,
+  KitchenCabinetMesh,
+  LDeskMesh,
+  MirrorMesh,
+  PetHouseMesh,
+  PianoMesh,
+  ReclinerMesh,
+  RoundTableMesh,
+  SectionalSofaMesh,
+  SideboardMesh,
+  StylerMesh,
+  TreadmillMesh,
+  WardrobeRackMesh,
+} from "./meshes/ExpandedFurnitureMesh";
 
 type FurnitureMeshProps = {
   item: FurnitureItem;
@@ -67,6 +85,22 @@ const DEFAULT_DISPLAY_COLORS: Partial<Record<FurnitureType, string>> = {
   rug: "#dfd7ca",
   "floor-lamp": "#f7efe0",
   plant: "#c26946",
+  "sectional-sofa": "#9c9186",
+  recliner: "#8e7f72",
+  "bunk-bed": "#b89472",
+  "wardrobe-rack": "#b08b68",
+  mirror: "#b58f69",
+  sideboard: "#a67e59",
+  "bar-stool": "#a8815c",
+  "round-table": "#b48c66",
+  "l-desk": "#a57c58",
+  "kitchen-cabinet": "#eee8df",
+  "kimchi-fridge": "#e8e5df",
+  styler: "#e5e3de",
+  "bathroom-vanity": "#c2a17e",
+  piano: "#2a2b2e",
+  treadmill: "#464a50",
+  "pet-house": "#c5a078",
 };
 
 function getDisplayColor(item: FurnitureItem): string {
@@ -146,6 +180,22 @@ export function FurnitureMesh({ item }: FurnitureMeshProps) {
     case "rug": return <ItemGroup item={item}><RugMesh {...dims} /></ItemGroup>;
     case "floor-lamp": return <ItemGroup item={item}><FloorLampMesh {...dims} /></ItemGroup>;
     case "plant": return <ItemGroup item={item}><PlantMesh {...dims} /></ItemGroup>;
+    case "sectional-sofa": return <ItemGroup item={item}><SectionalSofaMesh {...dims} /></ItemGroup>;
+    case "recliner": return <ItemGroup item={item}><ReclinerMesh {...dims} /></ItemGroup>;
+    case "bunk-bed": return <ItemGroup item={item}><BunkBedMesh {...dims} /></ItemGroup>;
+    case "wardrobe-rack": return <ItemGroup item={item}><WardrobeRackMesh {...dims} /></ItemGroup>;
+    case "mirror": return <ItemGroup item={item}><MirrorMesh {...dims} /></ItemGroup>;
+    case "sideboard": return <ItemGroup item={item}><SideboardMesh {...dims} /></ItemGroup>;
+    case "bar-stool": return <ItemGroup item={item}><BarStoolMesh {...dims} /></ItemGroup>;
+    case "round-table": return <ItemGroup item={item}><RoundTableMesh {...dims} /></ItemGroup>;
+    case "l-desk": return <ItemGroup item={item}><LDeskMesh {...dims} /></ItemGroup>;
+    case "kitchen-cabinet": return <ItemGroup item={item}><KitchenCabinetMesh {...dims} /></ItemGroup>;
+    case "kimchi-fridge": return <ItemGroup item={item}><KimchiFridgeMesh {...dims} /></ItemGroup>;
+    case "styler": return <ItemGroup item={item}><StylerMesh {...dims} /></ItemGroup>;
+    case "bathroom-vanity": return <ItemGroup item={item}><BathroomVanityMesh {...dims} /></ItemGroup>;
+    case "piano": return <ItemGroup item={item}><PianoMesh {...dims} /></ItemGroup>;
+    case "treadmill": return <ItemGroup item={item}><TreadmillMesh {...dims} /></ItemGroup>;
+    case "pet-house": return <ItemGroup item={item}><PetHouseMesh {...dims} /></ItemGroup>;
   }
 
   const rotationY = -(item.rotation * Math.PI) / 180;
