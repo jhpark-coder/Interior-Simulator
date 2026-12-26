@@ -29,6 +29,8 @@ export type ItemCategory = "furniture" | "appliance" | "electronics" | "fixture"
 export type FurnitureType =
   // Furniture
   | "bed" | "desk" | "chair" | "closet" | "display-cabinet" | "bookshelf" | "sofa" | "table"
+  | "tv-stand" | "coffee-table" | "nightstand" | "vanity" | "dresser"
+  | "kitchen-island" | "shoe-cabinet" | "rug" | "floor-lamp" | "plant"
   // Appliances
   | "refrigerator" | "washing-machine" | "dryer" | "dishwasher" | "oven" | "microwave"
   // Electronics

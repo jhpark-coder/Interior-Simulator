@@ -19,6 +19,16 @@ import {
   AirPurifierMesh,
 } from "./meshes/ApplianceMesh";
 import { SinkMesh, ToiletMesh, BathtubMesh, ShowerBoothMesh } from "./meshes/FixtureMesh";
+import {
+  CoffeeTableMesh,
+  DresserMesh,
+  FloorLampMesh,
+  KitchenIslandMesh,
+  PlantMesh,
+  RugMesh,
+  TvStandMesh,
+  VanityMesh,
+} from "./meshes/InteriorDecorMesh";
 
 type FurnitureMeshProps = {
   item: FurnitureItem;
@@ -47,6 +57,16 @@ const DEFAULT_DISPLAY_COLORS: Partial<Record<FurnitureType, string>> = {
   toilet: "#f7f4ef",
   bathtub: "#f5f2eb",
   shower: "#d7e3ea",
+  "tv-stand": "#a6805c",
+  "coffee-table": "#b48c66",
+  nightstand: "#b89472",
+  vanity: "#c29b75",
+  dresser: "#ad8866",
+  "kitchen-island": "#8e735b",
+  "shoe-cabinet": "#e6dfd5",
+  rug: "#dfd7ca",
+  "floor-lamp": "#f7efe0",
+  plant: "#c26946",
 };
 
 function getDisplayColor(item: FurnitureItem): string {
@@ -116,6 +136,16 @@ export function FurnitureMesh({ item }: FurnitureMeshProps) {
     case "toilet": return <ItemGroup item={item}><ToiletMesh {...dims} /></ItemGroup>;
     case "bathtub": return <ItemGroup item={item}><BathtubMesh {...dims} /></ItemGroup>;
     case "shower": return <ItemGroup item={item}><ShowerBoothMesh {...dims} /></ItemGroup>;
+    case "tv-stand": return <ItemGroup item={item}><TvStandMesh {...dims} /></ItemGroup>;
+    case "coffee-table": return <ItemGroup item={item}><CoffeeTableMesh {...dims} /></ItemGroup>;
+    case "nightstand": return <ItemGroup item={item}><DresserMesh {...dims} /></ItemGroup>;
+    case "vanity": return <ItemGroup item={item}><VanityMesh {...dims} /></ItemGroup>;
+    case "dresser": return <ItemGroup item={item}><DresserMesh {...dims} /></ItemGroup>;
+    case "kitchen-island": return <ItemGroup item={item}><KitchenIslandMesh {...dims} /></ItemGroup>;
+    case "shoe-cabinet": return <ItemGroup item={item}><DresserMesh {...dims} /></ItemGroup>;
+    case "rug": return <ItemGroup item={item}><RugMesh {...dims} /></ItemGroup>;
+    case "floor-lamp": return <ItemGroup item={item}><FloorLampMesh {...dims} /></ItemGroup>;
+    case "plant": return <ItemGroup item={item}><PlantMesh {...dims} /></ItemGroup>;
   }
 
   const rotationY = -(item.rotation * Math.PI) / 180;
