@@ -1,8 +1,13 @@
 import { useRef, useState } from "react";
 import {
+  createApartment114StructureFixture,
+  createApartment59StructureFixture,
   createApartment84StructureFixture,
+  createApartment84TowerStructureFixture,
   createLShapedStructureFixture,
+  createStudio24StructureFixture,
   createThreeRoomStructureFixture,
+  createTwoRoom46StructureFixture,
 } from "../../domain/structure";
 import type { FloorPlanMimeType } from "../../domain/import";
 import { useSimulatorStore } from "../../store/useSimulatorStore";
@@ -619,13 +624,29 @@ export function StructureToolPanel() {
       <details className="structure-section structure-details">
         <summary>샘플 구조</summary>
         <div className="structure-control-stack">
-          <button onClick={() => setStructure(createApartment84StructureFixture())}>
+          <button type="button" onClick={() => setStructure(createStudio24StructureFixture())}>
+            원룸·오피스텔 24㎡ (7평) 불러오기
+          </button>
+          <button type="button" onClick={() => setStructure(createTwoRoom46StructureFixture())}>
+            투룸 신혼집 46㎡ (14평) 불러오기
+          </button>
+          <button type="button" onClick={() => setStructure(createApartment59StructureFixture())}>
+            59㎡ (25평) 3Bay 아파트 불러오기
+          </button>
+          <button type="button" onClick={() => setStructure(createApartment84StructureFixture())}>
             84㎡ 방 3개 아파트 샘플 불러오기
           </button>
-          <button onClick={() => setStructure(createLShapedStructureFixture())}>
+          <button type="button" onClick={() => setStructure(createApartment84TowerStructureFixture())}>
+            84㎡ (34평) 타워형 아파트 불러오기
+          </button>
+          <button type="button" onClick={() => setStructure(createApartment114StructureFixture())}>
+            114㎡ (43평) 4Bay 대형 아파트 불러오기
+          </button>
+          <button type="button" onClick={() => setStructure(createLShapedStructureFixture())}>
             L자형 샘플 불러오기
           </button>
           <button
+            type="button"
             onClick={() => setStructure(createThreeRoomStructureFixture())}
           >
             방 3개 샘플 불러오기
