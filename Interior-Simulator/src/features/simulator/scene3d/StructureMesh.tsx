@@ -17,6 +17,11 @@ import {
   directionToRotationY,
   getOpeningMeshPlacement,
 } from "./structure3dMath";
+import {
+  getFloorPatternOption,
+  getFloorPatternTexture,
+  type FloorPatternId,
+} from "./floorTextures";
 
 function assignedColor(
   materials: MaterialAssignment[],
@@ -293,12 +298,19 @@ export function StructureMesh({
   structure,
   materials = [],
   clearFractionByOpening,
+  floorPattern = "wood-plank",
 }: {
   structure: FloorStructure;
   materials?: MaterialAssignment[];
   /** 문 id → 가구에 닿기 전까지 열 수 있는 비율. 없으면 끝까지 연다. */
   clearFractionByOpening?: ReadonlyMap<string, number>;
+  floorPattern?: FloorPatternId;
 }) {
+  const floorOption = getFloorPatternOption(floorPattern);
+  const floorTexture = useMemo(
+    () => getFloorPatternTexture(floorPattern),
+    [floorPattern]
+  );
   const segments = useMemo(
     () => buildStructureWallSegments(structure),
     [structure]
@@ -334,8 +346,9 @@ export function StructureMesh({
                 "floor",
                 room.floorColor ?? "#c9a783"
               )}
+              map={floorTexture ?? undefined}
               side={DoubleSide}
-              roughness={0.76}
+              roughness={floorOption.roughness}
             />
           </mesh>
           <mesh

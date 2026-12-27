@@ -20,6 +20,7 @@ import {
   formatSolarHour,
   type CompassFacing,
 } from "./sunlightMath";
+import { FLOOR_PATTERN_OPTIONS, type FloorPatternId } from "./floorTextures";
 import "./StructureScene3D.css";
 
 type CameraPreset = "iso" | "top" | "front";
@@ -247,6 +248,9 @@ export function StructureScene3D({
   const navigationMode = useSimulatorStore((state) => state.navigationMode);
   const setNavigationMode = useSimulatorStore((state) => state.setNavigationMode);
   const activeMaterials = useSimulatorStore((state) => state.activeMaterials);
+  const selectedEntity = useSimulatorStore((state) => state.selectedEntity);
+  const updateFurniture = useSimulatorStore((state) => state.updateFurniture);
+  const commitHistory = useSimulatorStore((state) => state.commitHistory);
   const { clearFractionByOpening } = useFurnitureReview();
   const viewpoints = useSimulatorStore((state) => state.savedViewpoints);
   const activeViewpointId = useSimulatorStore(
@@ -260,6 +264,14 @@ export function StructureScene3D({
   const [sunPanelOpen, setSunPanelOpen] = useState(false);
   const [sunFacing, setSunFacing] = useState<CompassFacing>("south");
   const [sunHour, setSunHour] = useState(14);
+  const [nightMode, setNightMode] = useState(false);
+  const [floorPattern, setFloorPattern] = useState<FloorPatternId>("wood-plank");
+  const [floorPanelOpen, setFloorPanelOpen] = useState(false);
+
+  const selectedFurniture =
+    selectedEntity?.kind === "furniture"
+      ? furniture.find((f) => f.id === selectedEntity.id) ?? null
+      : null;
 
   const bounds = useMemo(() => getStructureBounds(structure), [structure]);
   const maxDimension = Math.max(bounds.width, bounds.height, 4000);
@@ -331,6 +343,37 @@ export function StructureScene3D({
       {isWalking && (
         <div className="scene3d-walk-hint">
           WASD · 방향키 이동 · 드래그로 시선 회전
+        </div>
+      )}
+      {floorPanelOpen && (
+        <div
+          className="scene3d-sun-panel"
+          role="region"
+          aria-label="3D 바닥 패턴 설정"
+        >
+          <div className="scene3d-sun-head">
+            <strong>바닥 마감 패턴</strong>
+            <span>
+              {FLOOR_PATTERN_OPTIONS.find((opt) => opt.id === floorPattern)?.label}
+            </span>
+          </div>
+          <div
+            className="scene3d-sun-row"
+            role="group"
+            aria-label="바닥 패턴 선택"
+          >
+            {FLOOR_PATTERN_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={floorPattern === option.id}
+                className={floorPattern === option.id ? "active" : undefined}
+                onClick={() => setFloorPattern(option.id)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       {sunPanelOpen && (
@@ -427,10 +470,49 @@ export function StructureScene3D({
           type="button"
           className={sunPanelOpen ? "active" : undefined}
           aria-expanded={sunPanelOpen}
-          onClick={() => setSunPanelOpen((open) => !open)}
+          onClick={() => {
+            setSunPanelOpen((open) => !open);
+            setFloorPanelOpen(false);
+          }}
         >
           채광
         </button>
+        <button
+          type="button"
+          className={nightMode ? "active" : undefined}
+          aria-pressed={nightMode}
+          onClick={() => setNightMode((mode) => !mode)}
+        >
+          야간 무드등
+        </button>
+        <button
+          type="button"
+          className={floorPanelOpen ? "active" : undefined}
+          aria-expanded={floorPanelOpen}
+          onClick={() => {
+            setFloorPanelOpen((open) => !open);
+            setSunPanelOpen(false);
+          }}
+        >
+          바닥 패턴
+        </button>
+        {selectedFurniture && (
+          <>
+            <span className="scene3d-hud-divider" aria-hidden="true" />
+            <button
+              type="button"
+              title={`${selectedFurniture.name} 90도 회전`}
+              onClick={() => {
+                updateFurniture(selectedFurniture.id, {
+                  rotation: (selectedFurniture.rotation + 90) % 360,
+                });
+                commitHistory();
+              }}
+            >
+              {selectedFurniture.name} +90°
+            </button>
+          </>
+        )}
       </div>
       <Canvas
         camera={{ position, fov: isWalking || memoryMode ? 60 : 40, near: 10, far }}
@@ -451,15 +533,26 @@ export function StructureScene3D({
           fov={isWalking || memoryMode ? 60 : 40}
           resetKey={`${memoryMode ? "memory" : "scene"}:${navigationMode}:${cameraPreset}:${presetVersion}`}
         />
-        <color attach="background" args={[sun.skyColor]} />
-        <fog attach="fog" args={[sun.skyColor, maxDimension * 3.8, far * 0.92]} />
-        <Environment files={apartmentHdrUrl} environmentIntensity={0.62} />
-        <ambientLight intensity={sun.ambientIntensity} color="#fffaf3" />
-        <hemisphereLight args={["#ffffff", "#cfc3b4", 0.52]} />
+        <color attach="background" args={[nightMode ? "#1c2230" : sun.skyColor]} />
+        <fog
+          attach="fog"
+          args={[nightMode ? "#1c2230" : sun.skyColor, maxDimension * 3.8, far * 0.92]}
+        />
+        <Environment
+          files={apartmentHdrUrl}
+          environmentIntensity={nightMode ? 0.16 : 0.62}
+        />
+        <ambientLight
+          intensity={nightMode ? 0.2 : sun.ambientIntensity}
+          color={nightMode ? "#cdd8f0" : "#fffaf3"}
+        />
+        <hemisphereLight
+          args={[nightMode ? "#3b4a6b" : "#ffffff", nightMode ? "#2c2520" : "#cfc3b4", nightMode ? 0.22 : 0.52]}
+        />
         <directionalLight
           position={sun.position}
-          intensity={sun.intensity}
-          color={sun.color}
+          intensity={nightMode ? 0.22 : sun.intensity}
+          color={nightMode ? "#9db4e6" : sun.color}
           castShadow
           shadow-bias={-0.0005}
           shadow-normalBias={18}
@@ -472,22 +565,45 @@ export function StructureScene3D({
           shadow-camera-near={100}
           shadow-camera-far={maxDimension * 4}
         />
+        {nightMode && (
+          <>
+            <pointLight
+              position={[bounds.centerX, structure.ceilingHeight - 240, bounds.centerY]}
+              intensity={1.9}
+              distance={maxDimension * 1.4}
+              decay={1.4}
+              color="#ffd296"
+            />
+            <pointLight
+              position={[
+                bounds.centerX - bounds.width * 0.24,
+                structure.ceilingHeight - 280,
+                bounds.centerY + bounds.height * 0.18,
+              ]}
+              intensity={1.3}
+              distance={maxDimension}
+              decay={1.5}
+              color="#ffc67a"
+            />
+          </>
+        )}
         <directionalLight
           position={[
             bounds.centerX - maxDimension * 0.9,
             maxDimension * 0.85,
             bounds.centerY - maxDimension * 0.7,
           ]}
-          intensity={0.35}
+          intensity={nightMode ? 0.12 : 0.35}
           color="#e8f0f8"
         />
         <StructureMesh
           structure={structure}
           materials={showScenarioMaterials ? activeMaterials : []}
           clearFractionByOpening={clearFractionByOpening}
+          floorPattern={floorPattern}
         />
         {furniture.map((item) => (
-          <FurnitureMesh key={item.id} item={item} />
+          <FurnitureMesh key={item.id} item={item} nightMode={nightMode} />
         ))}
         {memoryMode && <MemoryPinMarkers />}
         <ContactShadows

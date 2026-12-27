@@ -1,4 +1,5 @@
 import { RoundedBox } from "@react-three/drei";
+import type { ThreeEvent } from "@react-three/fiber";
 import type { FurnitureItem, FurnitureType } from "../types";
 import { DEFAULT_FURNITURE_COLOR } from "../constants";
 import { useSimulatorStore } from "../store/useSimulatorStore";
@@ -50,6 +51,7 @@ import {
 
 type FurnitureMeshProps = {
   item: FurnitureItem;
+  nightMode?: boolean;
 };
 
 const DEFAULT_DISPLAY_COLORS: Partial<Record<FurnitureType, string>> = {
@@ -108,18 +110,66 @@ function getDisplayColor(item: FurnitureItem): string {
   return DEFAULT_DISPLAY_COLORS[item.type] ?? DEFAULT_FURNITURE_COLOR;
 }
 
-function ItemGroup({ item, yOffset = 0, children }: { item: FurnitureItem; yOffset?: number; children: React.ReactNode }) {
+function ItemGroup({
+  item,
+  yOffset = 0,
+  isSelected = false,
+  onSelect,
+  nightMode = false,
+  children,
+}: {
+  item: FurnitureItem;
+  yOffset?: number;
+  isSelected?: boolean;
+  onSelect?: () => void;
+  nightMode?: boolean;
+  children: React.ReactNode;
+}) {
   const rotationY = -(item.rotation * Math.PI) / 180;
+  const handleClick = (event: ThreeEvent<MouseEvent>) => {
+    if (event.delta > 6 || !onSelect) return;
+    event.stopPropagation();
+    onSelect();
+  };
   return (
-    <group position={[item.x + item.width / 2, yOffset, item.y + item.depth / 2]} rotation={[0, rotationY, 0]}>
+    <group
+      position={[item.x + item.width / 2, yOffset, item.y + item.depth / 2]}
+      rotation={[0, rotationY, 0]}
+      onClick={handleClick}
+    >
       {children}
+      {isSelected && (
+        <mesh position={[0, 10, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry
+            args={[
+              Math.max(item.width, item.depth) * 0.56,
+              Math.max(item.width, item.depth) * 0.62,
+              32,
+            ]}
+          />
+          <meshBasicMaterial color="#c2592c" transparent opacity={0.85} />
+        </mesh>
+      )}
+      {nightMode && item.type === "floor-lamp" && (
+        <pointLight
+          position={[0, item.height - 160, 0]}
+          color="#ffd394"
+          intensity={2.4}
+          distance={5500}
+          decay={1.4}
+        />
+      )}
     </group>
   );
 }
 
-export function FurnitureMesh({ item }: FurnitureMeshProps) {
+export function FurnitureMesh({ item, nightMode = false }: FurnitureMeshProps) {
   const color = getDisplayColor(item);
   const furniture = useSimulatorStore((s) => s.furniture);
+  const selectedEntity = useSimulatorStore((s) => s.selectedEntity);
+  const selectEntity = useSimulatorStore((s) => s.selectEntity);
+  const isSelected = selectedEntity?.kind === "furniture" && selectedEntity.id === item.id;
+  const handleSelect = () => selectEntity({ kind: "furniture", id: item.id });
 
   const parent = item.parentId ? furniture.find((f) => f.id === item.parentId) : null;
   const yOffset = parent ? parent.height : 0;
@@ -127,7 +177,7 @@ export function FurnitureMesh({ item }: FurnitureMeshProps) {
   if (item.type === "closet" || item.type === "display-cabinet") {
     const Comp = item.type === "closet" ? ClosetMesh : DisplayCabinetMesh;
     return (
-      <ItemGroup item={item}>
+      <ItemGroup item={item} isSelected={isSelected} onSelect={handleSelect} nightMode={nightMode}>
         <Comp item={item} color={color} />
       </ItemGroup>
     );
@@ -141,7 +191,7 @@ export function FurnitureMesh({ item }: FurnitureMeshProps) {
           ? MonitorArmPoleMesh
           : MonitorArmClampMesh;
     return (
-      <ItemGroup item={item} yOffset={yOffset}>
+      <ItemGroup item={item} yOffset={yOffset} isSelected={isSelected} onSelect={handleSelect} nightMode={nightMode}>
         <Mesh item={item} color={color} />
       </ItemGroup>
     );
@@ -149,67 +199,73 @@ export function FurnitureMesh({ item }: FurnitureMeshProps) {
 
   const dims = { width: item.width, depth: item.depth, height: item.height, color };
 
-  switch (item.type) {
-    case "bed": return <ItemGroup item={item}><BedMesh {...dims} /></ItemGroup>;
-    case "bookshelf": return <ItemGroup item={item}><BookshelfMesh {...dims} /></ItemGroup>;
-    case "chair": return <ItemGroup item={item}><ChairMesh {...dims} /></ItemGroup>;
-    case "desk": return <ItemGroup item={item}><DeskMesh {...dims} /></ItemGroup>;
-    case "sofa": return <ItemGroup item={item}><SofaMesh {...dims} /></ItemGroup>;
-    case "table": return <ItemGroup item={item}><TableMesh {...dims} /></ItemGroup>;
-    case "refrigerator": return <ItemGroup item={item}><RefrigeratorMesh {...dims} color="#f4f2ed" /></ItemGroup>;
-    case "washing-machine": return <ItemGroup item={item}><LaundryApplianceMesh {...dims} color="#f5f4f1" /></ItemGroup>;
-    case "dryer": return <ItemGroup item={item}><LaundryApplianceMesh {...dims} color="#ebe7e1" isDryer /></ItemGroup>;
-    case "dishwasher": return <ItemGroup item={item}><FrontDoorApplianceMesh {...dims} color="#e8e4de" kind="dishwasher" /></ItemGroup>;
-    case "oven": return <ItemGroup item={item}><FrontDoorApplianceMesh {...dims} color="#e8e4de" kind="oven" /></ItemGroup>;
-    case "microwave": return <ItemGroup item={item}><FrontDoorApplianceMesh {...dims} color="#d3d1ce" kind="microwave" /></ItemGroup>;
-    case "tv": return <ItemGroup item={item}><TVMesh {...dims} /></ItemGroup>;
-    case "air-conditioner": return <ItemGroup item={item}><AirConditionerMesh {...dims} color="#f1eee7" /></ItemGroup>;
-    case "air-purifier": return <ItemGroup item={item}><AirPurifierMesh {...dims} color="#ece8e1" /></ItemGroup>;
-    case "humidifier": return <ItemGroup item={item}><AirPurifierMesh {...dims} color="#f4f0ea" /></ItemGroup>;
-    case "sink": return <ItemGroup item={item}><SinkMesh {...dims} /></ItemGroup>;
-    case "toilet": return <ItemGroup item={item}><ToiletMesh {...dims} /></ItemGroup>;
-    case "bathtub": return <ItemGroup item={item}><BathtubMesh {...dims} /></ItemGroup>;
-    case "shower": return <ItemGroup item={item}><ShowerBoothMesh {...dims} /></ItemGroup>;
-    case "tv-stand": return <ItemGroup item={item}><TvStandMesh {...dims} /></ItemGroup>;
-    case "coffee-table": return <ItemGroup item={item}><CoffeeTableMesh {...dims} /></ItemGroup>;
-    case "nightstand": return <ItemGroup item={item}><DresserMesh {...dims} /></ItemGroup>;
-    case "vanity": return <ItemGroup item={item}><VanityMesh {...dims} /></ItemGroup>;
-    case "dresser": return <ItemGroup item={item}><DresserMesh {...dims} /></ItemGroup>;
-    case "kitchen-island": return <ItemGroup item={item}><KitchenIslandMesh {...dims} /></ItemGroup>;
-    case "shoe-cabinet": return <ItemGroup item={item}><DresserMesh {...dims} /></ItemGroup>;
-    case "rug": return <ItemGroup item={item}><RugMesh {...dims} /></ItemGroup>;
-    case "floor-lamp": return <ItemGroup item={item}><FloorLampMesh {...dims} /></ItemGroup>;
-    case "plant": return <ItemGroup item={item}><PlantMesh {...dims} /></ItemGroup>;
-    case "sectional-sofa": return <ItemGroup item={item}><SectionalSofaMesh {...dims} /></ItemGroup>;
-    case "recliner": return <ItemGroup item={item}><ReclinerMesh {...dims} /></ItemGroup>;
-    case "bunk-bed": return <ItemGroup item={item}><BunkBedMesh {...dims} /></ItemGroup>;
-    case "wardrobe-rack": return <ItemGroup item={item}><WardrobeRackMesh {...dims} /></ItemGroup>;
-    case "mirror": return <ItemGroup item={item}><MirrorMesh {...dims} /></ItemGroup>;
-    case "sideboard": return <ItemGroup item={item}><SideboardMesh {...dims} /></ItemGroup>;
-    case "bar-stool": return <ItemGroup item={item}><BarStoolMesh {...dims} /></ItemGroup>;
-    case "round-table": return <ItemGroup item={item}><RoundTableMesh {...dims} /></ItemGroup>;
-    case "l-desk": return <ItemGroup item={item}><LDeskMesh {...dims} /></ItemGroup>;
-    case "kitchen-cabinet": return <ItemGroup item={item}><KitchenCabinetMesh {...dims} /></ItemGroup>;
-    case "kimchi-fridge": return <ItemGroup item={item}><KimchiFridgeMesh {...dims} /></ItemGroup>;
-    case "styler": return <ItemGroup item={item}><StylerMesh {...dims} /></ItemGroup>;
-    case "bathroom-vanity": return <ItemGroup item={item}><BathroomVanityMesh {...dims} /></ItemGroup>;
-    case "piano": return <ItemGroup item={item}><PianoMesh {...dims} /></ItemGroup>;
-    case "treadmill": return <ItemGroup item={item}><TreadmillMesh {...dims} /></ItemGroup>;
-    case "pet-house": return <ItemGroup item={item}><PetHouseMesh {...dims} /></ItemGroup>;
-  }
+  const renderByType = () => {
+    switch (item.type) {
+      case "bed": return <BedMesh {...dims} />;
+      case "bookshelf": return <BookshelfMesh {...dims} />;
+      case "chair": return <ChairMesh {...dims} />;
+      case "desk": return <DeskMesh {...dims} />;
+      case "sofa": return <SofaMesh {...dims} />;
+      case "table": return <TableMesh {...dims} />;
+      case "refrigerator": return <RefrigeratorMesh {...dims} color="#f4f2ed" />;
+      case "washing-machine": return <LaundryApplianceMesh {...dims} color="#f5f4f1" />;
+      case "dryer": return <LaundryApplianceMesh {...dims} color="#ebe7e1" isDryer />;
+      case "dishwasher": return <FrontDoorApplianceMesh {...dims} color="#e8e4de" kind="dishwasher" />;
+      case "oven": return <FrontDoorApplianceMesh {...dims} color="#e8e4de" kind="oven" />;
+      case "microwave": return <FrontDoorApplianceMesh {...dims} color="#d3d1ce" kind="microwave" />;
+      case "tv": return <TVMesh {...dims} />;
+      case "air-conditioner": return <AirConditionerMesh {...dims} color="#f1eee7" />;
+      case "air-purifier": return <AirPurifierMesh {...dims} color="#ece8e1" />;
+      case "humidifier": return <AirPurifierMesh {...dims} color="#f4f0ea" />;
+      case "sink": return <SinkMesh {...dims} />;
+      case "toilet": return <ToiletMesh {...dims} />;
+      case "bathtub": return <BathtubMesh {...dims} />;
+      case "shower": return <ShowerBoothMesh {...dims} />;
+      case "tv-stand": return <TvStandMesh {...dims} />;
+      case "coffee-table": return <CoffeeTableMesh {...dims} />;
+      case "nightstand": return <DresserMesh {...dims} />;
+      case "vanity": return <VanityMesh {...dims} />;
+      case "dresser": return <DresserMesh {...dims} />;
+      case "kitchen-island": return <KitchenIslandMesh {...dims} />;
+      case "shoe-cabinet": return <DresserMesh {...dims} />;
+      case "rug": return <RugMesh {...dims} />;
+      case "floor-lamp": return <FloorLampMesh {...dims} />;
+      case "plant": return <PlantMesh {...dims} />;
+      case "sectional-sofa": return <SectionalSofaMesh {...dims} />;
+      case "recliner": return <ReclinerMesh {...dims} />;
+      case "bunk-bed": return <BunkBedMesh {...dims} />;
+      case "wardrobe-rack": return <WardrobeRackMesh {...dims} />;
+      case "mirror": return <MirrorMesh {...dims} />;
+      case "sideboard": return <SideboardMesh {...dims} />;
+      case "bar-stool": return <BarStoolMesh {...dims} />;
+      case "round-table": return <RoundTableMesh {...dims} />;
+      case "l-desk": return <LDeskMesh {...dims} />;
+      case "kitchen-cabinet": return <KitchenCabinetMesh {...dims} />;
+      case "kimchi-fridge": return <KimchiFridgeMesh {...dims} />;
+      case "styler": return <StylerMesh {...dims} />;
+      case "bathroom-vanity": return <BathroomVanityMesh {...dims} />;
+      case "piano": return <PianoMesh {...dims} />;
+      case "treadmill": return <TreadmillMesh {...dims} />;
+      case "pet-house": return <PetHouseMesh {...dims} />;
+      default:
+        return (
+          <RoundedBox
+            position={[0, item.height / 2, 0]}
+            args={[item.width, item.height, item.depth]}
+            radius={Math.max(Math.min(item.width, item.depth) * 0.04, 10)}
+            smoothness={4}
+            castShadow
+            receiveShadow
+          >
+            <PaintedMaterial color={color} />
+          </RoundedBox>
+        );
+    }
+  };
 
-  const rotationY = -(item.rotation * Math.PI) / 180;
   return (
-    <RoundedBox
-      position={[item.x + item.width / 2, item.height / 2, item.y + item.depth / 2]}
-      rotation={[0, rotationY, 0]}
-      args={[item.width, item.height, item.depth]}
-      radius={Math.max(Math.min(item.width, item.depth) * 0.04, 10)}
-      smoothness={4}
-      castShadow
-      receiveShadow
-    >
-      <PaintedMaterial color={color} />
-    </RoundedBox>
+    <ItemGroup item={item} isSelected={isSelected} onSelect={handleSelect} nightMode={nightMode}>
+      {renderByType()}
+    </ItemGroup>
   );
 }
