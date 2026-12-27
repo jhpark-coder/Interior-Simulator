@@ -4,6 +4,7 @@ import { useSimulatorStore } from "../store/useSimulatorStore";
 import { useShallow } from "zustand/react/shallow";
 import type { Room, WallSide, FurnitureType } from "../types";
 import { DEFAULT_FURNITURE_COLOR } from "../constants";
+import { snapFurnitureToNearestWall } from "../utils/wallSnap";
 import { isAttachableType, isParentType, getChildren } from "../utils";
 
 function isMonitorType(type: FurnitureType): boolean {
@@ -208,10 +209,24 @@ export function InspectorPanel() {
 
   const normalizeRotation = (angle: number) => ((angle % 360) + 360) % 360;
 
+  const structure = useSimulatorStore((state) => state.structure);
+
   const rotateSelectedFurniture = (delta: number) => {
     if (!selectedFurniture) return;
     updateFurniture(selectedFurniture.id, {
       rotation: normalizeRotation(selectedFurniture.rotation + delta),
+    });
+    commitHistory();
+  };
+
+  const snapSelectedToWall = () => {
+    if (!selectedFurniture) return;
+    const snapped = snapFurnitureToNearestWall(selectedFurniture, structure, 2000, true);
+    if (!snapped.snappedWallId) return;
+    updateFurniture(selectedFurniture.id, {
+      x: snapped.x,
+      y: snapped.y,
+      rotation: snapped.rotation,
     });
     commitHistory();
   };
@@ -920,6 +935,13 @@ export function InspectorPanel() {
               </button>
               <button type="button" onClick={() => rotateSelectedFurniture(90)}>
                 +90°
+              </button>
+              <button
+                type="button"
+                title="가장 가까운 벽면에 자동으로 밀착하고 방향을 정렬합니다."
+                onClick={snapSelectedToWall}
+              >
+                벽에 밀착
               </button>
             </div>
             {/* Attachment UI for monitor types */}

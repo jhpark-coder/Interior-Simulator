@@ -7,6 +7,8 @@ import { useFurnitureReview } from "../hooks/useFurnitureReview";
 import { FurnitureLayer } from "../components/FurnitureLayer";
 import { SnapToggle } from "../components/shell/SnapToggle";
 import { findNarrowWalkways } from "../utils/walkway";
+import { computeDistanceGuides } from "../utils/wallSnap";
+import { DistanceGuidesLayer } from "./DistanceGuidesLayer";
 import { FloorPlanLayer } from "./FloorPlanLayer";
 import { StructureLayer } from "./StructureLayer";
 import { useCanvasSize } from "./useCanvasSize";
@@ -61,9 +63,28 @@ export function ScenarioCanvas() {
   const bounds = getStructureBounds(structure);
   const { flaggedIds, blockedOpeningIds } = useFurnitureReview();
   const [showWalkways, setShowWalkways] = useState(false);
+  const [wallSnapEnabled, setWallSnapEnabled] = useState(true);
+  const [showDistanceGuides, setShowDistanceGuides] = useState(true);
   const walkways = useMemo(
     () => (showWalkways ? findNarrowWalkways(furniture, structure) : []),
     [furniture, showWalkways, structure]
+  );
+
+  const activeGuideTarget = useMemo(() => {
+    if (pendingFurniture) return { ...pendingFurniture, id: "__pending__" };
+    if (placingFurniture) return { ...placingFurniture, id: placingFurnitureId ?? "__placing__" };
+    if (selectedEntity?.kind === "furniture") {
+      return furniture.find((f) => f.id === selectedEntity.id) ?? null;
+    }
+    return null;
+  }, [furniture, pendingFurniture, placingFurniture, placingFurnitureId, selectedEntity]);
+
+  const distanceGuides = useMemo(
+    () =>
+      showDistanceGuides && activeGuideTarget
+        ? computeDistanceGuides(activeGuideTarget, structure, furniture)
+        : [],
+    [activeGuideTarget, furniture, showDistanceGuides, structure]
   );
 
   useEffect(() => {
@@ -159,6 +180,28 @@ export function ScenarioCanvas() {
           />
           통행 폭
         </label>
+        <label
+          className="canvas-toggle"
+          title="가구를 벽 가까이 끌면 자동으로 벽면에 밀착하고 방향을 정렬합니다."
+        >
+          <input
+            type="checkbox"
+            checked={wallSnapEnabled}
+            onChange={(event) => setWallSnapEnabled(event.target.checked)}
+          />
+          벽 밀착
+        </label>
+        <label
+          className="canvas-toggle"
+          title="선택하거나 이동 중인 가구에서 주변 벽·이웃 가구까지의 거리(mm)를 표시합니다."
+        >
+          <input
+            type="checkbox"
+            checked={showDistanceGuides}
+            onChange={(event) => setShowDistanceGuides(event.target.checked)}
+          />
+          거리 가이드
+        </label>
         <SnapToggle />
       </div>
       <Stage
@@ -219,7 +262,12 @@ export function ScenarioCanvas() {
           onUpdatePending={updatePending}
           onUpdatePlacing={updatePlacing}
           flaggedIds={flaggedIds}
+          wallSnapEnabled={wallSnapEnabled}
+          structure={structure}
         />
+        {showDistanceGuides && (
+          <DistanceGuidesLayer guides={distanceGuides} scale={viewport.scale} />
+        )}
         {showWalkways && <WalkwayLayer gaps={walkways} scale={viewport.scale} />}
       </Stage>
     </div>

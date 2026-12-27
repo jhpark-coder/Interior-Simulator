@@ -2,7 +2,9 @@ import { memo, useRef, useEffect, useState } from "react";
 import { Layer, Rect, Text, Group, Circle, Line } from "react-konva";
 import type Konva from "konva";
 import type { FurnitureItem, Room, SelectedEntity } from "../types";
+import type { FloorStructure } from "../domain/structure";
 import { snapPosition, constrainToRoom, checkCollisionWithOthers, getCollisionPolygons, degToRad, buildAttachmentExcludeIds } from "../utils";
+import { snapFurnitureToNearestWall } from "../utils/wallSnap";
 import { DEFAULT_FURNITURE_COLOR } from "../constants";
 import { useSimulatorStore } from "../store/useSimulatorStore";
 
@@ -22,6 +24,9 @@ type FurnitureLayerProps = {
   onUpdatePlacing: (patch: Partial<PendingFurniture>) => void;
   /** 배치 검토가 필요한 가구 id (벽 밖·벽 관통·문 열림 방해). 빨간 점선으로 표시한다. */
   flaggedIds?: ReadonlySet<string>;
+  /** 벽 가까이 드래그할 때 자동 밀착·회전 스냅 여부 */
+  wallSnapEnabled?: boolean;
+  structure?: FloorStructure;
 };
 
 type FurnitureItemProps = {
@@ -40,6 +45,8 @@ type PendingFurnitureItemProps = {
   item: PendingFurniture;
   room: Room;
   allFurniture: FurnitureItem[];
+  wallSnapEnabled?: boolean;
+  structure?: FloorStructure;
   onUpdate: (patch: Partial<PendingFurniture>) => void;
 };
 
@@ -410,6 +417,8 @@ export function FurnitureLayer({
   onUpdatePending,
   onUpdatePlacing,
   flaggedIds,
+  wallSnapEnabled,
+  structure,
 }: FurnitureLayerProps) {
   return (
     <Layer>
@@ -458,6 +467,8 @@ export function FurnitureLayer({
           item={placingFurniture}
           room={room}
           allFurniture={furniture.filter((item) => item.id !== placingFurnitureId)}
+          wallSnapEnabled={wallSnapEnabled}
+          structure={structure}
           onUpdate={onUpdatePlacing}
         />
       )}
@@ -466,6 +477,8 @@ export function FurnitureLayer({
           item={pendingFurniture}
           room={room}
           allFurniture={furniture}
+          wallSnapEnabled={wallSnapEnabled}
+          structure={structure}
           onUpdate={onUpdatePending}
         />
       )}
@@ -662,6 +675,8 @@ function PendingFurnitureItem({
   item,
   room,
   allFurniture,
+  wallSnapEnabled = false,
+  structure,
   onUpdate,
 }: PendingFurnitureItemProps) {
   const groupRef = useRef<Konva.Group>(null);
@@ -693,8 +708,23 @@ function PendingFurnitureItem({
     x = snapped.x;
     y = snapped.y;
 
+    let nextRotation = item.rotation;
+    if (wallSnapEnabled && structure) {
+      const wallSnapped = snapFurnitureToNearestWall(
+        { x, y, width: item.width, depth: item.depth, rotation: item.rotation },
+        structure,
+        180,
+        true
+      );
+      if (wallSnapped.snappedWallId) {
+        x = wallSnapped.x;
+        y = wallSnapped.y;
+        nextRotation = wallSnapped.rotation;
+      }
+    }
+
     // Apply boundary constraints (but no collision check)
-    const testItem = { ...item, id: "pending", x, y } as FurnitureItem;
+    const testItem = { ...item, id: "pending", x, y, rotation: nextRotation } as FurnitureItem;
     const constrained = constrainToRoom(testItem, room);
     x = constrained.x;
     y = constrained.y;
@@ -705,7 +735,7 @@ function PendingFurnitureItem({
     });
 
     // Update store immediately
-    onUpdate({ x, y });
+    onUpdate(nextRotation !== item.rotation ? { x, y, rotation: nextRotation } : { x, y });
   };
 
   const handleDragEnd = (e: Konva.KonvaEventObject<DragEvent>) => {
