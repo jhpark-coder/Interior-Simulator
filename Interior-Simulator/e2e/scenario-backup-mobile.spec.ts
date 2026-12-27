@@ -7,7 +7,7 @@ async function humanPause(page: Page, ms = 500) {
   }
 }
 
-test.describe("시나리오 4: 모바일·패널 접기·키보드 사용성 점검", () => {
+test.describe("시나리오 04: 모바일·패널 접기·키보드 사용성 점검", () => {
   test("Step 1. 데스크톱 좌·우 패널 접기로 풀스크린 캔버스 전환", async ({ page }) => {
     await openApp(page);
     await loadSample(page, /84㎡ 방 3개 아파트/);

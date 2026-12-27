@@ -7,7 +7,7 @@ async function humanPause(page: Page, ms = 550) {
   }
 }
 
-test.describe("시나리오 5: 3D 채광 시뮬레이션 (향·시간대별 햇빛 확인)", () => {
+test.describe("시나리오 05: 3D 채광 시뮬레이션 (향·시간대별 햇빛 확인)", () => {
   test("Step 1. 84㎡ 아파트 3D에서 채광 패널을 열고 남향·동향·서향·북향 전환 확인", async ({
     page,
   }) => {

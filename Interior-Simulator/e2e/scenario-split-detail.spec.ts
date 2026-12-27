@@ -7,7 +7,7 @@ async function humanPause(page: Page, ms = 550) {
   }
 }
 
-test.describe("시나리오 7: Split 2D/3D 뷰 디테일 및 줌·카메라 동기화", () => {
+test.describe("시나리오 07: Split 2D/3D 뷰 디테일 및 줌·카메라 동기화", () => {
   test("Step 1. 84㎡ Split 화면에서 2D 확대·축소·전체 보기와 3D 카메라 전환 확인", async ({
     page,
   }) => {

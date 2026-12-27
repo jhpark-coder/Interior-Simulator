@@ -33,7 +33,7 @@ async function addCatalogItem(
   await humanPause(page, 400);
 }
 
-test.describe("시나리오 1: 84㎡ 아파트 입주 인테리어", () => {
+test.describe("시나리오 01: 84㎡ 아파트 입주 인테리어", () => {
   test("Step 1. 프로젝트 생성 및 84㎡ 아파트 2D/3D 구조 확인", async ({ page }) => {
     await openApp(page);
     await page.getByRole("textbox", { name: "프로젝트 이름" }).fill("우리집 84㎡ 인테리어");

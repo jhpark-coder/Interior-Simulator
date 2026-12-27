@@ -7,7 +7,7 @@ async function humanPause(page: Page, ms = 550) {
   }
 }
 
-test.describe("시나리오 6: 인테리어 무드 프리셋 적용 및 배치안별 독립 비교", () => {
+test.describe("시나리오 06: 인테리어 무드 프리셋 적용 및 배치안별 독립 비교", () => {
   test("Step 1. 84㎡ 배치안에서 화이트 우드·모던 그레이·딥 월넛 프리셋 전환 및 3D 확인", async ({
     page,
   }) => {

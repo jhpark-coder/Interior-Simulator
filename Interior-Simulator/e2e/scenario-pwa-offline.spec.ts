@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { canvasStatus, loadSample, openApp } from "./helpers";
 
-test.describe("시나리오 8: PWA 앱 매니페스트·아이콘 및 오프라인 캐시 동작", () => {
+test.describe("시나리오 08: PWA 앱 매니페스트·아이콘 및 오프라인 캐시 동작", () => {
   test("Step 1. Web App Manifest·아이콘 응답 및 Service Worker 등록 확인", async ({
     page,
     request,

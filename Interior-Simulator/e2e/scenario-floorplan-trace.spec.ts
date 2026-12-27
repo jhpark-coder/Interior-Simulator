@@ -14,7 +14,7 @@ async function humanPause(page: Page, ms = 500) {
   }
 }
 
-test.describe("시나리오 2: 평면도 불러오기·보정·축척·벽 추적", () => {
+test.describe("시나리오 02: 평면도 불러오기·보정·축척·벽 추적", () => {
   test("Step 1. 평면도 PNG 업로드 및 밝기·대비·흑백 보정", async ({ page }) => {
     await openApp(page);
     await startEmptyStructure(page);

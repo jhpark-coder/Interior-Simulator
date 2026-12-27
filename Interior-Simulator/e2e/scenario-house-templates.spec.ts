@@ -7,7 +7,7 @@ async function humanPause(page: Page, ms = 500) {
   }
 }
 
-test.describe("시나리오 9: 한국형 집 모양 템플릿 5종 불러오기 및 3D 확인", () => {
+test.describe("시나리오 09: 한국형 집 모양 템플릿 5종 불러오기 및 3D 확인", () => {
   test("Step 1. 원룸(24㎡)·투룸(46㎡)·59㎡ 3Bay 템플릿을 순차 불러와 구조 오류 없음을 확인", async ({
     page,
   }) => {

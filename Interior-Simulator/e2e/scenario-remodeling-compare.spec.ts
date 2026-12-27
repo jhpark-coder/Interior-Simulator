@@ -7,7 +7,7 @@ async function humanPause(page: Page, ms = 500) {
   }
 }
 
-test.describe("시나리오 3: L자형 공간 리모델링 및 배치안 비교", () => {
+test.describe("시나리오 03: L자형 공간 리모델링 및 배치안 비교", () => {
   test("Step 1. L자형 구조 불러오기 및 벽 두께·높이 일괄 변경", async ({ page }) => {
     await openApp(page);
     await loadSample(page, /L자형/);
