@@ -436,7 +436,12 @@ export function StructureScene3D({
         camera={{ position, fov: isWalking || memoryMode ? 60 : 40, near: 10, far }}
         dpr={[1, 1.5]}
         shadows
-        gl={{ antialias: true, alpha: false, logarithmicDepthBuffer: true }}
+        gl={{
+          antialias: true,
+          alpha: false,
+          logarithmicDepthBuffer: true,
+          preserveDrawingBuffer: true,
+        }}
       >
         <StructureCameraRig
           position={position}

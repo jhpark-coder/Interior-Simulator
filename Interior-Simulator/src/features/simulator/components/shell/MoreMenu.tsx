@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useSimulatorStore } from "../../store/useSimulatorStore";
+import { downloadShareCardPng } from "../../utils/snapshotReport";
 import { exportLegacyLayoutFile, importLegacyLayoutFile } from "./legacyLayoutIO";
 import "./MoreMenu.css";
 
@@ -22,6 +23,24 @@ export function MoreMenu({ onExportPackage, onImportPackage, onStatus }: MoreMen
   const renameStructureRevision = useSimulatorStore((state) => state.renameStructureRevision);
   const createRevision = useSimulatorStore((state) => state.createStructureRevision);
   const setWorkspaceMode = useSimulatorStore((state) => state.setWorkspaceMode);
+  const projectName = useSimulatorStore((state) => state.projectName);
+  const scenarios = useSimulatorStore((state) => state.scenarios);
+  const activeScenarioId = useSimulatorStore((state) => state.activeScenarioId);
+  const structure = useSimulatorStore((state) => state.structure);
+  const furniture = useSimulatorStore((state) => state.furniture);
+
+  const handleSaveShareCard = () => {
+    const activeScenario = scenarios.find((s) => s.id === activeScenarioId);
+    const { fileName, summary } = downloadShareCardPng(
+      projectName,
+      activeScenario?.name ?? "기본 배치",
+      structure,
+      furniture
+    );
+    onStatus(
+      `배치안 공유 카드를 저장했습니다 (${fileName} · ${summary.totalAreaSqm}㎡ · 가구 ${summary.furnitureCount}개)`
+    );
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -166,6 +185,9 @@ export function MoreMenu({ onExportPackage, onImportPackage, onStatus }: MoreMen
             aria-labelledby={`${idPrefix}-section-4`}
           >
             <h3 id={`${idPrefix}-section-4`}>보조 기능</h3>
+            <button type="button" onClick={() => run(handleSaveShareCard)}>
+              배치안 공유 카드 저장 (PNG)
+            </button>
             <button type="button" onClick={() => run(() => setWorkspaceMode("memory"))}>공간 기록 열기</button>
           </section>
         </div>
